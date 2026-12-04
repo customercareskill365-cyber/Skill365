@@ -3,20 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { useApp } from "@/components/providers/AppProviders";
 
-const CONTACT_TOPICS = [
-  "Course Inquiry",
-  "Team & Bulk Licenses",
-  "Custom Bundle",
-  "Technical Support",
-  "Become a Trainer",
-] as const;
-
 interface ContactSuccess {
   ticketId: string;
   message: string;
 }
 
-export function ContactFormClient() {
+export function ContactFormClient({ topics }: { topics: string[] }) {
+  const CONTACT_TOPICS = topics.length > 0 ? topics : ["General Question"];
   const { user, showToast } = useApp();
 
   const [name, setName] = useState("");

@@ -252,3 +252,44 @@ model Question {
   answeredAt  DateTime?
   createdAt   DateTime  @default(now())
 }
+
+// ── Site Editor (Admin no-code controls) ─────────────────────────────────────
+
+/// One row (id = "site") holding every Admin-editable setting as JSON:
+/// branding, appearance/theme, homepage sections, navigation, customer options.
+model SiteSetting {
+  id          String   @id @default("site")
+  dataJson    String
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
+
+/// Logos, photos and files uploaded from the Admin "Photos & Files" library.
+/// Stored in the database so uploads survive rebuilds and work on any host.
+model MediaAsset {
+  id           String   @id @default(cuid())
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  alt          String   @default("")
+  data         Bytes
+  uploadedById String?
+  createdAt    DateTime @default(now())
+}
+
+/// Messages customers send from the Contact page (Admin "Messages" inbox).
+model ContactMessage {
+  id        String   @id @default(cuid())
+  ticketId  String   @unique
+  name      String
+  email     String
+  topic     String
+  message   String
+  status    String   @default("NEW") // NEW | READ | REPLIED | ARCHIVED
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

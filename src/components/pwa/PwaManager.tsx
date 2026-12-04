@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -34,6 +35,7 @@ export async function saveUrlsForOffline(urls: string[]): Promise<boolean> {
 }
 
 export function PwaManager() {
+  const { customer, branding } = useSiteSettings();
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
@@ -85,7 +87,7 @@ export function PwaManager() {
         </div>
       )}
 
-      {installEvent && !dismissed && (
+      {installEvent && !dismissed && customer.showInstallPrompt && (
         <div className="no-print fixed bottom-20 md:bottom-6 left-4 right-4 md:left-6 md:right-auto md:max-w-sm z-40 bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-lg flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center justify-center w-10 h-10 rounded bg-primary text-on-primary shrink-0">
@@ -94,7 +96,7 @@ export function PwaManager() {
               </span>
             </span>
             <div>
-              <p className="font-title text-title-md text-on-surface">Install Skill 365</p>
+              <p className="font-title text-title-md text-on-surface">Install {branding.siteName}</p>
               <p className="font-body text-body-sm text-on-surface-variant">
                 Access courses & prompts offline like a native app.
               </p>

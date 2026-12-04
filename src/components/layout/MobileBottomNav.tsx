@@ -4,11 +4,14 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { user, cart, setCartOpen } = useApp();
+  const { customer } = useSiteSettings();
 
+  if (!customer.showMobileBottomNav) return null;
   if (pathname === "/signin" || pathname.startsWith("/preview/")) return null;
 
   const workspaceHref =

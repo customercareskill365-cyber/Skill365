@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your full name"),
-  email: z.string().trim().email("Please enter a valid email address"),
-  topic: z.string().trim().min(2, "Please select a topic"),
-  message: z.string().trim().min(5, "Please enter a message (at least 5 characters)"),
+  name: z.string().trim().min(2, "Please enter your full name").max(200),
+  email: z.string().trim().email("Please enter a valid email address").max(200),
+  topic: z.string().trim().min(2, "Please select a topic").max(200),
+  message: z.string().trim().min(5, "Please enter a message (at least 5 characters)").max(5000),
 });
 
 export async function POST(req: NextRequest) {
@@ -31,7 +32,26 @@ export async function POST(req: NextRequest) {
   }
 
   const timestampSuffix = Date.now().toString().slice(-8);
-  const ticketId = `S365-MSG-${timestampSuffix}`;
+  const randomSuffix = Math.random().toString(36).slice(2, 5).toUpperCase();
+  const ticketId = `S365-MSG-${timestampSuffix}${randomSuffix}`;
+
+  // Save to the Admin "Messages" inbox
+  try {
+    await prisma.contactMessage.create({
+      data: {
+        ticketId,
+        name: parsed.data.name,
+        email: parsed.data.email,
+        topic: parsed.data.topic,
+        message: parsed.data.message,
+      },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "We couldn't send your message right now. Please try again in a moment." },
+      { status: 500 }
+    );
+  }
 
   return NextResponse.json(
     {
