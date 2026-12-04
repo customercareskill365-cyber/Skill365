@@ -1,4 +1,4 @@
-const CACHE_NAME = "skill365-pwa-v5";
+const CACHE_NAME = "skill365-pwa-v6";
 const OFFLINE_CACHE = "skill365-offline-content-v2";
 const PRECACHE_URLS = [
   "/",
@@ -111,6 +111,22 @@ self.addEventListener("fetch", (event) => {
           const cached = await caches.match(request);
           return cached || (await caches.match("/offline"));
         })
+    );
+    return;
+  }
+
+  // Next.js build files (CSS/JS): network first so a rebuilt or dev server never serves stale/broken styles
+  if (url.pathname.startsWith("/_next/")) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res.ok && url.pathname.startsWith("/_next/static") && !url.pathname.includes("/development/")) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }
