@@ -19,7 +19,7 @@ function makeLessons(
       `Production checklist and common failure modes to avoid`,
       `Reusable template snippet ready for immediate team rollout`,
     ].join("\n"),
-    contentMd: `### Lesson Overview\n\nIn **${spec.title}**, we walk step-by-step through how high-performing product and engineering teams implement **${spec.topic}** in production.\n\n### Practical Implementation Steps\n\n1. **Define Clear Input & Output Contracts:** Document strict schemas and expected edge cases before writing orchestration logic.\n2. **Instrument Measurable Signals:** Capture latency, accuracy, and operator confidence scores on every iteration.\n3. **Ship Incrementally with Guardrails:** Roll out changes behind deterministic assertions and human-in-the-loop checkpoints.\n\n### Hands-On Exercise\n\nDownload the attached starter brief (\`${prefix}-lesson-${idx + 1}-starter-kit.md\`), apply the framework to one active workflow in your organization, and share any blockers in the **Student Q&A** tab below.`,
+    contentMd: `### Lesson Overview\n\nIn **${spec.title}**, we walk step-by-step through how high-performing product and engineering teams implement **${spec.topic}** in production.\n\n### Practical Implementation Steps\n\n1. **Define Clear Input & Output Contracts:** Document strict schemas and expected edge cases before writing orchestration logic.\n2. **Instrument Measurable Signals:** Capture latency, accuracy, and operator confidence scores on every iteration.\n3. **Ship Incrementally with Guardrails:** Roll out changes behind deterministic assertions and human-in-the-loop checkpoints.\n\n### Hands-On Exercise\n\nDownload the attached starter brief (\`${prefix}-lesson-${idx + 1}-starter-kit.md\`), apply the framework to one active workflow in your organization, and share any blockers in the **Student Q&A** section below.`,
   }));
 }
 
@@ -62,7 +62,7 @@ async function main() {
       role: UserRole.TRAINER,
       title: "Staff AI Architect · 12+ yrs engineering",
       avatarUrl: "/images/avatar-elena.png",
-      studyStreak: 24,
+      studyStreak: 0,
     },
   });
 
@@ -74,7 +74,7 @@ async function main() {
       role: UserRole.TRAINER,
       title: "Principal Product Designer",
       avatarUrl: "/images/avatar-marcus.png",
-      studyStreak: 18,
+      studyStreak: 0,
     },
   });
 
@@ -86,7 +86,7 @@ async function main() {
       role: UserRole.TRAINER,
       title: "Staff Growth Analytics Lead",
       avatarUrl: "/images/avatar-priya.png",
-      studyStreak: 15,
+      studyStreak: 0,
     },
   });
 
@@ -97,7 +97,7 @@ async function main() {
       passwordHash,
       role: UserRole.ADMIN,
       title: "Platform Director",
-      studyStreak: 30,
+      studyStreak: 0,
     },
   });
 
@@ -457,9 +457,9 @@ async function main() {
           description: "Log digital product sales, invoices, and partnership deliverables.",
         },
         {
-          icon: "videocam",
-          title: "12-Min Setup Walkthrough",
-          description: "Step-by-step video guide to customize views for your workflow.",
+          icon: "checklist",
+          title: "Guided Setup Checklist",
+          description: "Guided Setup Checklist — Step-by-step configuration guide to customize views for your workflow.",
         },
       ]),
     },
@@ -510,18 +510,7 @@ async function main() {
   });
 
   const samplePrompts = [
-    {
-      id: "PRD-04",
-      category: "Product & PRDs",
-      title: "Competitive Feature Gap & Positioning Brief",
-      role: "Principal Product Strategist",
-      context: "Evaluating [Product] against [Competitor A, B] for [Target Segment].",
-      task: [
-        "1. Map core workflows where competitors create friction.",
-        "2. Rank top 3 differentiation opportunities by user impact vs. build effort.",
-        "3. Output a 1-page executive brief with measurable success metrics.",
-      ],
-    },
+    // Strategy & Memos (6)
     {
       id: "STR-01",
       category: "Strategy & Memos",
@@ -547,6 +536,104 @@ async function main() {
       ],
     },
     {
+      id: "STR-03",
+      category: "Strategy & Memos",
+      title: "Board Update & KPI Variance Narrative",
+      role: "Chief Operating Officer",
+      context: "Preparing [Q4 / Monthly] board packet covering ARR, NRR, and burn vs. plan.",
+      task: [
+        "1. Explain top 3 positive and negative KPI variances using root-cause drivers.",
+        "2. Outline corrective actions with expected payback window and owner.",
+        "3. Format into an executive-ready 450-word memo with a headline takeaway.",
+      ],
+    },
+    {
+      id: "STR-04",
+      category: "Strategy & Memos",
+      title: "Build vs. Buy Vendor Evaluation Matrix",
+      role: "VP of Engineering & Operations",
+      context: "Deciding whether to build [Capability] in-house or adopt [Vendor A, B].",
+      task: [
+        "1. Compare 12-month TCO including engineering maintenance and migration risk.",
+        "2. Score security, compliance, SLA guarantees, and lock-in exit paths.",
+        "3. Output a weighted decision matrix and clear recommendation memo.",
+      ],
+    },
+    {
+      id: "STR-05",
+      category: "Strategy & Memos",
+      title: "Annual Strategic Roadmap Prioritization Brief",
+      role: "Head of Strategy",
+      context: "Allocating [N] engineering squads across [Growth / Platform / AI] bets.",
+      task: [
+        "1. Stack-rank candidate bets by expected ARR impact, confidence, and effort.",
+        "2. Explicitly list non-goals and de-prioritized workstreams to protect focus.",
+        "3. Define quarterly milestones and kill-criteria for experimental bets.",
+      ],
+    },
+    {
+      id: "STR-06",
+      category: "Strategy & Memos",
+      title: "Go-to-Market Launch Readiness Post-Mortem",
+      role: "Director of Product Marketing",
+      context: "Reviewing [Launch Name] 14 days post-release across Sales, CS, and Web.",
+      task: [
+        "1. Compare day-14 adoption and pipeline conversion against launch targets.",
+        "2. Surface enablement gaps reported by sales calls and support tickets.",
+        "3. Deliver a prioritized 30-day optimization checklist across GTM teams.",
+      ],
+    },
+
+    // Product & PRDs (6)
+    {
+      id: "PRD-01",
+      category: "Product & PRDs",
+      title: "Zero-to-One Product Requirements Document",
+      role: "Principal Product Manager",
+      context: "Scoping [New Capability] for [Target Persona] within [Constraint].",
+      task: [
+        "1. Articulate user problem statement, jobs-to-be-done, and out-of-scope items.",
+        "2. Specify functional requirements, empty/error states, and instrumentation events.",
+        "3. Include rollout phases, dependency risks, and measurable launch criteria.",
+      ],
+    },
+    {
+      id: "PRD-02",
+      category: "Product & PRDs",
+      title: "Experiment Hypothesis & Guardrail Spec",
+      role: "Growth Product Manager",
+      context: "Testing [UI / Pricing / Onboarding Change] at [Traffic Volume] weekly visitors.",
+      task: [
+        "1. State falsifiable hypothesis, primary OEC metric, and minimum detectable effect.",
+        "2. Define counter-metrics (churn, latency, support tickets) that trigger rollback.",
+        "3. Estimate sample duration and outline post-test segmentation plan.",
+      ],
+    },
+    {
+      id: "PRD-04",
+      category: "Product & PRDs",
+      title: "Competitive Feature Gap & Positioning Brief",
+      role: "Principal Product Strategist",
+      context: "Evaluating [Product] against [Competitor A, B] for [Target Segment].",
+      task: [
+        "1. Map core workflows where competitors create friction.",
+        "2. Rank top 3 differentiation opportunities by user impact vs. build effort.",
+        "3. Output a 1-page executive brief with measurable success metrics.",
+      ],
+    },
+    {
+      id: "PRD-06",
+      category: "Product & PRDs",
+      title: "Customer Onboarding Activation Audit",
+      role: "Activation Product Manager",
+      context: "Diagnosing drop-off between signup and first value moment in [Product].",
+      task: [
+        "1. Break down each setup step by cognitive load, data required, and time-to-value.",
+        "2. Propose progressive disclosure and sample-data defaults to cut setup time.",
+        "3. Define activation milestone events and 7-day retention correlation checks.",
+      ],
+    },
+    {
       id: "PRD-08",
       category: "Product & PRDs",
       title: "AI Feature Evaluation Rubric & Edge Case Matrix",
@@ -556,6 +643,32 @@ async function main() {
         "1. Generate 15 adversarial and edge-case test inputs across failure modes.",
         "2. Define a 1-to-5 human grading rubric for accuracy, tone, and schema validity.",
         "3. Specify automatic fallback UX when model confidence drops below threshold.",
+      ],
+    },
+    {
+      id: "PRD-10",
+      category: "Product & PRDs",
+      title: "API Platform Migration & Deprecation Plan",
+      role: "Platform Product Manager",
+      context: "Sunset v1 [Endpoint / Webhook] used by [N] active enterprise integrations.",
+      task: [
+        "1. Segment affected customers by call volume and migration complexity.",
+        "2. Draft a 90-day deprecation timeline with self-serve codemods and parity docs.",
+        "3. Write customer-facing migration email templates and support escalation scripts.",
+      ],
+    },
+
+    // UX & Research (6)
+    {
+      id: "UXR-01",
+      category: "UX & Research",
+      title: "Moderated Discovery Interview Discussion Guide",
+      role: "Senior UX Researcher",
+      context: "Conducting 45-minute interviews with [Role] on how they handle [Workflow].",
+      task: [
+        "1. Write non-leading warm-up and behavioral recall prompts anchored in recent tasks.",
+        "2. Add follow-up probes to uncover workarounds, handoffs, and tool switching.",
+        "3. Include a structured 10-minute debrief scorecard for immediate note synthesis.",
       ],
     },
     {
@@ -571,6 +684,18 @@ async function main() {
       ],
     },
     {
+      id: "UXR-05",
+      category: "UX & Research",
+      title: "In-App Survey & NPS Verbatim Theme Classifier",
+      role: "Voice of Customer Lead",
+      context: "Categorizing [N] open-text customer responses from [Q4 Survey / Churn Exit].",
+      task: [
+        "1. Group verbatims into mutually exclusive themes with sentiment polarity.",
+        "2. Quantify mention frequency by plan tier and tenure cohort.",
+        "3. Highlight top 5 urgent product fixes backed by representative customer quotes.",
+      ],
+    },
+    {
       id: "UXR-07",
       category: "UX & Research",
       title: "Usability Test Friction & Severity Audit",
@@ -580,6 +705,44 @@ async function main() {
         "1. Tag hesitation points, misclicks, and copy misunderstandings by step.",
         "2. Assign P0-P2 severity scores based on task failure frequency.",
         "3. Propose concrete microcopy and layout fixes for immediate sprint pickup.",
+      ],
+    },
+    {
+      id: "UXR-09",
+      category: "UX & Research",
+      title: "WCAG AA Accessibility & Keyboard Flow Checklist",
+      role: "Design Systems Accessibility Lead",
+      context: "Auditing [Component / Multi-Step Modal] prior to GA release.",
+      task: [
+        "1. Verify tab order, focus trapping, Escape handling, and ARIA live announcements.",
+        "2. Flag contrast ratios under 4.5:1 for body text and 3:1 for interactive borders.",
+        "3. Provide remediations with exact semantic HTML and role attributes.",
+      ],
+    },
+    {
+      id: "UXR-11",
+      category: "UX & Research",
+      title: "Information Architecture & Navigation Tree Audit",
+      role: "Staff UX Architect",
+      context: "Reorganizing [Sidebar / Top Nav] as product surface grows beyond [N] tools.",
+      task: [
+        "1. Evaluate current label clarity, mental model alignment, and click depth.",
+        "2. Propose a streamlined IA hierarchy with clear primary vs. secondary paths.",
+        "3. Design a tree-testing validation script with 5 benchmark findability tasks.",
+      ],
+    },
+
+    // Code & QA (6)
+    {
+      id: "QA-01",
+      category: "Code & QA",
+      title: "Database Schema & Migration Safety Reviewer",
+      role: "Principal Backend Engineer",
+      context: "Reviewing Prisma / SQL migration adding [Tables / Constraints] in production.",
+      task: [
+        "1. Flag lock-heavy DDL operations, missing indexes, and nullable backfill hazards.",
+        "2. Verify foreign-key cascade behavior and unique constraint edge cases.",
+        "3. Output a zero-downtime expand-and-contract migration checklist.",
       ],
     },
     {
@@ -595,6 +758,18 @@ async function main() {
       ],
     },
     {
+      id: "QA-03",
+      category: "Code & QA",
+      title: "Frontend Performance & Core Web Vitals Audit",
+      role: "Staff Web Engineer",
+      context: "Diagnosing LCP/INP/CLS regressions on [Next.js Route / Dashboard].",
+      task: [
+        "1. Identify heavy client bundles, unoptimized images, and layout-shift triggers.",
+        "2. Recommend server-component boundaries, streaming, and memoization fixes.",
+        "3. Prioritize quick wins by estimated millisecond savings.",
+      ],
+    },
+    {
       id: "QA-05",
       category: "Code & QA",
       title: "Automated Test Suite Coverage Generator",
@@ -606,6 +781,30 @@ async function main() {
         "3. Provide concise test cases ready for Playwright or Vitest.",
       ],
     },
+    {
+      id: "QA-07",
+      category: "Code & QA",
+      title: "Incident Post-Mortem & Root Cause Runbook",
+      role: "Site Reliability Lead",
+      context: "Documenting [Severity] outage affecting [Service] for [Duration].",
+      task: [
+        "1. Reconstruct blameless timeline from detection through mitigation and recovery.",
+        "2. Separate proximate trigger from systemic contributing factors via 5-Whys.",
+        "3. Assign dated preventive action items with automated alert thresholds.",
+      ],
+    },
+    {
+      id: "QA-09",
+      category: "Code & QA",
+      title: "LLM Output Validation & Prompt Injection Guardrail Check",
+      role: "AI Security Engineer",
+      context: "Hardening [AI Endpoint] processing untrusted user-supplied documents.",
+      task: [
+        "1. Test system-prompt boundary isolation against indirect injection payloads.",
+        "2. Validate strict JSON schema parsing, output length limits, and PII redaction.",
+        "3. Provide deterministic sanitizer rules and automated adversarial test cases.",
+      ],
+    },
   ];
 
   const promptProduct = await prisma.product.create({
@@ -614,18 +813,18 @@ async function main() {
       kind: ProductKind.PROMPT_LIBRARY,
       badge: "Prompts",
       icon: "terminal",
-      title: "200+ Executive AI Prompt Library",
-      subtitle: "Markdown & Notion · Tested Frameworks",
+      title: "Executive AI Prompt Library",
+      subtitle: "24 Interactive Frameworks · Markdown Pack",
       description:
         "Battle-tested, structured prompt templates engineered for product specs, competitive teardowns, executive memos, and technical architecture reviews.",
       priceCents: 2900,
       teamPriceCents: 6900,
       downloadFileName: "Skill365-Executive-AI-Prompt-Library.md",
       highlightsJson: JSON.stringify([
-        { count: "60", label: "Strategy & Memos" },
-        { count: "55", label: "Product & PRDs" },
-        { count: "45", label: "UX & Research" },
-        { count: "40+", label: "Code & QA" },
+        { count: "6", label: "Strategy & Memos" },
+        { count: "6", label: "Product & PRDs" },
+        { count: "6", label: "UX & Research" },
+        { count: "6", label: "Code & QA" },
       ]),
       samplePromptsJson: JSON.stringify(samplePrompts),
     },
@@ -638,17 +837,17 @@ async function main() {
       badge: "Prompts",
       icon: "psychology",
       title: "UX Research & Synthesis Kit",
-      subtitle: "75+ Prompts · Interview Guides",
+      subtitle: "12 Interactive Prompts · Research Guides",
       description:
         "Turn raw user interview transcripts into affinity clusters, jobs-to-be-done frameworks, and executive-ready usability reports in minutes.",
       priceCents: 2400,
       teamPriceCents: 5900,
       downloadFileName: "Skill365-UX-Research-Synthesis-Kit.md",
       highlightsJson: JSON.stringify([
-        { count: "25", label: "Discovery Guides" },
-        { count: "20", label: "Transcript Tagging" },
-        { count: "18", label: "JTBD Frameworks" },
-        { count: "15+", label: "Usability Audits" },
+        { count: "3", label: "Discovery & JTBD" },
+        { count: "3", label: "Usability & UX Audits" },
+        { count: "3", label: "Product Strategy" },
+        { count: "3", label: "PRD & Eval Rubrics" },
       ]),
       samplePromptsJson: JSON.stringify(
         samplePrompts.filter((p) => p.category === "UX & Research" || p.category === "Product & PRDs")
@@ -660,18 +859,18 @@ async function main() {
     data: {
       slug: "complete-ai-builder-bundle",
       kind: ProductKind.BUNDLE,
-      badge: "Bundle · Save 35%",
+      badge: "Bundle · Save 37%",
       icon: "inventory_2",
       title: "Complete AI Builder Bundle",
-      subtitle: "3 Courses + 275 Prompts + Templates",
+      subtitle: "1 Flagship Course + Notion OS + Executive Prompts",
       description:
-        "Unlock our flagship AI Workflow Architecture course, Notion Creator OS template, and 275+ tested prompts in one discounted all-access package.",
+        "Unlock our flagship AI Workflow Architecture course, Notion Creator OS template, and 24+ tested executive prompts in one discounted all-access package.",
       priceCents: 9900,
-      compareAtCents: 15200,
-      savingsBadge: "You save $53 (35% off)",
+      compareAtCents: 15700,
+      savingsBadge: "You save $58 (37% off)",
       imageUrl: "/images/bundle-ai-builder.png",
       highlightsJson: JSON.stringify([
-        "Instant access to all courses & downloads",
+        "Instant access to flagship course & downloads",
         "Lifetime updates for every included item",
         "Certificate of completion included",
       ]),

@@ -48,6 +48,8 @@ export function WebinarRoomClient({
   const [posting, setPosting] = useState(false);
 
   const seatsLeft = Math.max(0, webinar.seatsTotal - seatsBooked);
+  const isHostOrAdmin = user?.role === "TRAINER" || user?.role === "ADMIN";
+  const isUpcoming = webinar.status === "UPCOMING";
 
   async function handleReserveSeat() {
     if (webinar.priceCents > 0) {
@@ -112,13 +114,17 @@ export function WebinarRoomClient({
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col gap-8 w-full">
       <div>
         <Link
-          href={registered ? "/dashboard" : "/#webinars"}
+          href={isHostOrAdmin ? "/trainer" : registered ? "/dashboard" : "/#webinars"}
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             arrow_back
           </span>
-          {registered ? "Back to Dashboard" : "Back to Upcoming Webinars"}
+          {isHostOrAdmin
+            ? "Back to Trainer Studio"
+            : registered
+            ? "Back to Dashboard"
+            : "Back to Upcoming Webinars"}
         </Link>
       </div>
 
@@ -232,31 +238,65 @@ export function WebinarRoomClient({
             </span>
           </div>
 
-          {registered ? (
+          {isHostOrAdmin || registered ? (
             <div className="flex flex-col gap-4">
-              <div className="p-4 rounded-md bg-surface-container-low border border-primary flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">
-                  check_circle
-                </span>
-                <div>
-                  <p className="font-title text-title-md text-on-surface">Your seat is confirmed</p>
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    Join link opens 15 minutes before kickoff. Replay will be emailed automatically.
-                  </p>
+              {isHostOrAdmin ? (
+                <div className="p-4 rounded-md bg-surface-container-low border border-primary flex items-start gap-2.5">
+                  <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">
+                    co_present
+                  </span>
+                  <div className="flex flex-col gap-1.5">
+                    <p className="font-title text-title-md text-on-surface">Host View</p>
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      {isUpcoming
+                        ? "Live session link activates 15 minutes before kickoff."
+                        : "Session room is active for registered attendees."}
+                    </p>
+                    <Link
+                      href="/trainer"
+                      className="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline"
+                    >
+                      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                        arrow_back
+                      </span>
+                      Back to Trainer Studio
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="p-4 rounded-md bg-surface-container-low border border-primary flex items-start gap-2.5">
+                  <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">
+                    check_circle
+                  </span>
+                  <div>
+                    <p className="font-title text-title-md text-on-surface">Your seat is confirmed</p>
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      {isUpcoming
+                        ? "Live session link activates 15 minutes before kickoff. Replay will be emailed automatically."
+                        : "Join link is active now. Replay will be emailed automatically."}
+                    </p>
+                  </div>
+                </div>
+              )}
 
-              <a
-                href={webinar.meetingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  video_call
-                </span>
-                Open Live Meeting Room
-              </a>
+              <div className="flex flex-col gap-1.5">
+                <a
+                  href={webinar.meetingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    video_call
+                  </span>
+                  {isUpcoming ? "Preview Waiting Room Link" : "Open Live Meeting Room"}
+                </a>
+                {isUpcoming && (
+                  <p className="font-body text-body-sm text-on-surface-variant text-center">
+                    Live session link activates 15 minutes before kickoff.
+                  </p>
+                )}
+              </div>
 
               <a
                 href={`/api/webinars/${webinar.slug}/ics`}

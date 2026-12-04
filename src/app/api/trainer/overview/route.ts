@@ -22,6 +22,10 @@ export async function GET() {
             lessons: { orderBy: { sortOrder: "asc" } },
           },
         },
+        enrollments: {
+          include: { user: { select: { id: true, name: true, email: true } } },
+          orderBy: { progressPercent: "desc" },
+        },
         _count: { select: { enrollments: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -30,6 +34,10 @@ export async function GET() {
       where: isAdmin ? {} : { hostId: auth.user.id },
       include: {
         host: { select: { id: true, name: true, title: true } },
+        registrations: {
+          include: { user: { select: { id: true, name: true, email: true } } },
+          orderBy: { createdAt: "desc" },
+        },
         _count: { select: { registrations: true } },
       },
       orderBy: { scheduledAt: "asc" },

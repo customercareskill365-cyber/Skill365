@@ -1,8 +1,8 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { UserRole } from "@prisma/client";
 import { useApp } from "@/components/providers/AppProviders";
 
@@ -45,39 +45,6 @@ const ROLE_CONFIG: Record<
   },
 };
 
-function OAuthNoticeBanner() {
-  const searchParams = useSearchParams();
-  const oauthNotice = searchParams.get("oauth_notice");
-  const oauthError = searchParams.get("oauth_error");
-
-  return (
-    <>
-      {oauthNotice && (
-        <div
-          role="status"
-          className="p-3 rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-sm flex items-start gap-2"
-        >
-          <span className="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">
-            info
-          </span>
-          <span>
-            <strong className="capitalize">{oauthNotice}</strong> OAuth credentials are not configured in this prototype environment. Use email/password or the demo credentials below.
-          </span>
-        </div>
-      )}
-
-      {oauthError && (
-        <div
-          role="alert"
-          className="p-3 rounded-md bg-error-container text-on-error-container font-body text-body-sm"
-        >
-          Unable to complete {oauthError} sign-in. Please sign in with email and password.
-        </div>
-      )}
-    </>
-  );
-}
-
 export default function SignInPage() {
   const router = useRouter();
   const { refreshUser, showToast, theme, toggleTheme } = useApp();
@@ -95,7 +62,9 @@ export default function SignInPage() {
 
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotMsg, setForgotMsg] = useState<string | null>(null);
+  const [forgotError, setForgotError] = useState<string | null>(null);
 
   const cfg = ROLE_CONFIG[role];
 
@@ -175,13 +144,25 @@ export default function SignInPage() {
   async function handleForgotSubmit(e: React.FormEvent) {
     e.preventDefault();
     setForgotMsg(null);
-    const res = await fetch("/api/auth/forgot-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: forgotEmail }),
-    });
-    const data = (await res.json()) as { message?: string; error?: string };
-    setForgotMsg(data.message || data.error || "Request processed.");
+    setForgotError(null);
+    setForgotSubmitting(true);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail.trim() }),
+      });
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setForgotError(data.error || "Unable to send password reset instructions.");
+        return;
+      }
+      setForgotMsg(data.message || "Password reset instructions sent.");
+    } catch {
+      setForgotError("Network error while requesting password reset. Please try again.");
+    } finally {
+      setForgotSubmitting(false);
+    }
   }
 
   return (
@@ -238,10 +219,6 @@ export default function SignInPage() {
                   : cfg.subtitle}
               </p>
             </div>
-
-            <Suspense fallback={null}>
-              <OAuthNoticeBanner />
-            </Suspense>
 
             {/* Role Switcher Tabs */}
             <div
@@ -336,6 +313,7 @@ export default function SignInPage() {
                       onClick={() => {
                         setForgotEmail(email);
                         setForgotMsg(null);
+                        setForgotError(null);
                         setForgotOpen(true);
                       }}
                       className="font-label text-label-sm text-primary hover:underline cursor-pointer"
@@ -446,37 +424,6 @@ export default function SignInPage() {
                 )}
               </div>
             )}
-
-            <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-outline-variant" />
-              <span className="shrink mx-3 font-body text-body-sm text-on-surface-variant">
-                or continue with
-              </span>
-              <div className="flex-grow border-t border-outline-variant" />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.href = "/api/auth/oauth/google";
-                }}
-                className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors cursor-pointer"
-              >
-                <span className="font-bold text-primary">G</span>
-                <span>Google</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.href = "/api/auth/oauth/linkedin";
-                }}
-                className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors cursor-pointer"
-              >
-                <span className="font-bold text-primary">in</span>
-                <span>LinkedIn</span>
-              </button>
-            </div>
           </div>
 
           {/* Quick Prototype Demo Credentials Helper */}
@@ -542,16 +489,28 @@ export default function SignInPage() {
                 placeholder="learner@skill365.edu"
                 className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
               />
+              {forgotError && (
+                <p
+                  role="alert"
+                  className="p-3 rounded bg-error-container text-on-error-container font-body text-body-sm"
+                >
+                  {forgotError}
+                </p>
+              )}
               {forgotMsg && (
-                <p className="p-3 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface">
+                <p
+                  role="status"
+                  className="p-3 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface"
+                >
                   {forgotMsg}
                 </p>
               )}
               <button
                 type="submit"
-                className="py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer"
+                disabled={forgotSubmitting}
+                className="py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-60"
               >
-                Send Reset Link
+                {forgotSubmitting ? "Sending..." : "Send Reset Link"}
               </button>
             </form>
           </div>

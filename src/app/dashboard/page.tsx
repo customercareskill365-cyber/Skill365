@@ -75,6 +75,7 @@ export default function LearningDashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<DashTab>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (authLoading) return;
@@ -113,9 +114,68 @@ export default function LearningDashboardPage() {
   if (!data) return null;
 
   const firstName = data.user.name.split(" ")[0];
+  const activeRole = user?.role ?? data.user.role;
+  const isStaff = activeRole === "TRAINER" || activeRole === "ADMIN";
+  const effectiveStreak = data.stats.enrolledCourses === 0 ? 0 : data.stats.studyStreak;
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredEnrollments = !q
+    ? data.enrollments
+    : data.enrollments.filter(
+        (item) =>
+          item.course.title.toLowerCase().includes(q) ||
+          item.course.category.toLowerCase().includes(q) ||
+          item.course.instructor.name.toLowerCase().includes(q)
+      );
+
+  const filteredDownloads = !q
+    ? data.downloads
+    : data.downloads.filter(
+        (dl) =>
+          dl.product.title.toLowerCase().includes(q) ||
+          dl.product.subtitle.toLowerCase().includes(q) ||
+          dl.licenseTier.toLowerCase().includes(q)
+      );
+
+  const filteredWebinars = !q
+    ? data.webinars
+    : data.webinars.filter(
+        (reg) =>
+          reg.webinar.title.toLowerCase().includes(q) ||
+          reg.webinar.host.name.toLowerCase().includes(q) ||
+          reg.webinar.dateLabel.toLowerCase().includes(q)
+      );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col gap-10 w-full">
+      {/* Staff Quick-Switch Banner */}
+      {isStaff && (
+        <div className="bg-surface-container-low border border-outline-variant rounded-lg px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-container-lowest text-primary border border-outline-variant shrink-0">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                {activeRole === "ADMIN" ? "admin_panel_settings" : "co_present"}
+              </span>
+            </span>
+            <p className="font-body text-body-md text-on-surface">
+              {activeRole === "ADMIN"
+                ? "Signed in with Administrator access. Manage catalog pricing, orders, and user roles in the Admin Console."
+                : "Signed in with Trainer access. Manage your courses, lessons, webinars, and student Q&A in Trainer Studio."}
+            </p>
+          </div>
+
+          <Link
+            href={activeRole === "ADMIN" ? "/admin" : "/trainer"}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md transition-colors shrink-0"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              arrow_forward
+            </span>
+            {activeRole === "ADMIN" ? "Open Admin Console" : "Open Trainer Studio"}
+          </Link>
+        </div>
+      )}
+
       {/* Header + 3 Metric Cards */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
@@ -152,7 +212,7 @@ export default function LearningDashboardPage() {
           </div>
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 sm:px-5 py-4 flex flex-col gap-1">
             <span className="font-headline text-headline-md text-primary tabular-nums">
-              {data.stats.studyStreak} days
+              {effectiveStreak} {effectiveStreak === 1 ? "day" : "days"}
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
               Study Streak
@@ -216,38 +276,69 @@ export default function LearningDashboardPage() {
         </section>
       )}
 
-      {/* Filter Tabs */}
-      <div
-        role="tablist"
-        aria-label="Dashboard sections"
-        className="self-start inline-flex flex-wrap items-center gap-2 p-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant"
-      >
-        {(
-          [
-            { id: "all", label: "All Learning" },
-            { id: "courses", label: "My Courses" },
-            { id: "downloads", label: "Digital Downloads" },
-            { id: "webinars", label: "Webinars" },
-          ] as const
-        ).map((tab) => {
-          const selected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              type="button"
-              aria-selected={selected}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded font-label text-label-lg transition-colors duration-state-change cursor-pointer ${
-                selected
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface-variant hover:text-primary hover:bg-surface-container-low"
-              }`}
+      {/* Search + Account Link + Filter Tabs */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <span
+              className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
             >
-              {tab.label}
-            </button>
-          );
-        })}
+              search
+            </span>
+            <input
+              type="search"
+              aria-label="Filter enrolled courses and digital downloads"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search your courses or digital downloads..."
+              className="w-full pl-9 pr-3 py-2.5 rounded-lg border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-sm"
+            />
+          </div>
+
+          <Link
+            href="/account"
+            className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:border-primary hover:bg-surface-container-low font-label text-label-md transition-colors"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              manage_accounts
+            </span>
+            Profile &amp; Orders
+          </Link>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Dashboard sections"
+          className="self-start inline-flex flex-wrap items-center gap-2 p-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant"
+        >
+          {(
+            [
+              { id: "all", label: "All Learning" },
+              { id: "courses", label: "My Courses" },
+              { id: "downloads", label: "Digital Downloads" },
+              { id: "webinars", label: "Webinars" },
+            ] as const
+          ).map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-2 rounded font-label text-label-lg transition-colors duration-state-change cursor-pointer ${
+                  selected
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface-variant hover:text-primary hover:bg-surface-container-low"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* My Enrolled Courses */}
@@ -258,7 +349,8 @@ export default function LearningDashboardPage() {
               My Enrolled Courses
             </h2>
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
-              {data.enrollments.length} active enrollments
+              {filteredEnrollments.length}{" "}
+              {filteredEnrollments.length === 1 ? "active enrollment" : "active enrollments"}
             </span>
           </div>
 
@@ -274,9 +366,22 @@ export default function LearningDashboardPage() {
                 Explore Recorded Courses
               </Link>
             </div>
+          ) : filteredEnrollments.length === 0 ? (
+            <div className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant text-center flex flex-col items-center gap-3">
+              <p className="font-body text-body-md text-on-surface-variant">
+                No enrolled courses match &ldquo;{searchQuery}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="px-4 py-1.5 rounded border border-outline-variant text-primary font-label text-label-md cursor-pointer"
+              >
+                Clear search
+              </button>
+            </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data.enrollments.map((item) => {
+              {filteredEnrollments.map((item) => {
                 const isDone = item.progressPercent >= 100 && item.certificateCode;
                 return (
                   <article
@@ -362,7 +467,7 @@ export default function LearningDashboardPage() {
               Digital Downloads
             </h2>
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
-              {data.downloads.length} items
+              {filteredDownloads.length} {filteredDownloads.length === 1 ? "item" : "items"}
             </span>
           </div>
 
@@ -373,9 +478,22 @@ export default function LearningDashboardPage() {
                 Browse Digital Products
               </Link>
             </div>
+          ) : filteredDownloads.length === 0 ? (
+            <div className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant text-center flex flex-col items-center gap-3">
+              <p className="font-body text-body-md text-on-surface-variant">
+                No digital downloads match &ldquo;{searchQuery}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="px-4 py-1.5 rounded border border-outline-variant text-primary font-label text-label-md cursor-pointer"
+              >
+                Clear search
+              </button>
+            </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.downloads.map((dl) => {
+              {filteredDownloads.map((dl) => {
                 const accessHref =
                   dl.product.kind === "PROMPT_LIBRARY"
                     ? `/downloads/prompts/${dl.product.slug}`
@@ -439,7 +557,7 @@ export default function LearningDashboardPage() {
               Registered Webinars
             </h2>
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
-              {data.webinars.length} upcoming
+              {filteredWebinars.length} upcoming
             </span>
           </div>
 
@@ -450,9 +568,22 @@ export default function LearningDashboardPage() {
                 View Upcoming Webinars
               </Link>
             </div>
+          ) : filteredWebinars.length === 0 ? (
+            <div className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant text-center flex flex-col items-center gap-3">
+              <p className="font-body text-body-md text-on-surface-variant">
+                No registered webinars match &ldquo;{searchQuery}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="px-4 py-1.5 rounded border border-outline-variant text-primary font-label text-label-md cursor-pointer"
+              >
+                Clear search
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col gap-4">
-              {data.webinars.map((reg) => (
+              {filteredWebinars.map((reg) => (
                 <div
                   key={reg.id}
                   className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"

@@ -1,9 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useApp } from "@/components/providers/AppProviders";
+import { useApp, type CartItem } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+
+interface DashboardOwnershipResponse {
+  enrollments?: Array<{ course: { slug: string } }>;
+  downloads?: Array<{ product: { slug: string } }>;
+  webinars?: Array<{ webinar: { slug: string } }>;
+}
 
 export default function UnifiedCheckoutPage() {
   const { user, cart, removeFromCart, clearCart, refreshUser, showToast } = useApp();
@@ -20,6 +26,11 @@ export default function UnifiedCheckoutPage() {
     itemsCount: number;
   } | null>(null);
 
+  const [ownedCourseSlugs, setOwnedCourseSlugs] = useState<string[]>([]);
+  const [ownedProductSlugs, setOwnedProductSlugs] = useState<string[]>([]);
+  const [ownedWebinarSlugs, setOwnedWebinarSlugs] = useState<string[]>([]);
+  const [removingOwned, setRemovingOwned] = useState(false);
+
   useEffect(() => {
     if (user) {
       setName((prev) => prev || user.name);
@@ -27,11 +38,81 @@ export default function UnifiedCheckoutPage() {
     }
   }, [user]);
 
+  useEffect(() => {
+    if (!user) {
+      setOwnedCourseSlugs([]);
+      setOwnedProductSlugs([]);
+      setOwnedWebinarSlugs([]);
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/learner/dashboard", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as DashboardOwnershipResponse;
+      })
+      .then((data) => {
+        if (cancelled || !data) return;
+        setOwnedCourseSlugs((data.enrollments ?? []).map((e) => e.course.slug));
+        setOwnedProductSlugs((data.downloads ?? []).map((d) => d.product.slug));
+        setOwnedWebinarSlugs((data.webinars ?? []).map((w) => w.webinar.slug));
+      })
+      .catch(() => {
+        // Ignore network errors checking ownership
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const ownedCourseSet = useMemo(() => new Set(ownedCourseSlugs), [ownedCourseSlugs]);
+  const ownedProductSet = useMemo(() => new Set(ownedProductSlugs), [ownedProductSlugs]);
+  const ownedWebinarSet = useMemo(() => new Set(ownedWebinarSlugs), [ownedWebinarSlugs]);
+
+  function isItemOwned(item: CartItem): boolean {
+    if (item.itemType === "COURSE") return ownedCourseSet.has(item.slug);
+    if (item.itemType === "PRODUCT") return ownedProductSet.has(item.slug);
+    if (item.itemType === "WEBINAR") return ownedWebinarSet.has(item.slug);
+    return false;
+  }
+
+  const duplicateOwnedItems = cart.filter(isItemOwned);
+  const hasDuplicateOwned = duplicateOwnedItems.length > 0;
+
+  // Sequentially remove owned items one per render tick so AppProviders' closure-based removeFromCart never drops removals
+  useEffect(() => {
+    if (!removingOwned) return;
+    const nextOwned = cart.find(
+      (item) =>
+        (item.itemType === "COURSE" && ownedCourseSet.has(item.slug)) ||
+        (item.itemType === "PRODUCT" && ownedProductSet.has(item.slug)) ||
+        (item.itemType === "WEBINAR" && ownedWebinarSet.has(item.slug))
+    );
+    if (nextOwned) {
+      removeFromCart(nextOwned.slug, nextOwned.itemType);
+    } else {
+      setRemovingOwned(false);
+      showToast("Removed already-owned items from your cart");
+    }
+  }, [removingOwned, cart, ownedCourseSet, ownedProductSet, ownedWebinarSet, removeFromCart, showToast]);
+
+  function handleRemoveOwnedItems() {
+    if (duplicateOwnedItems.length === 0) return;
+    if (duplicateOwnedItems.length === cart.length) {
+      clearCart();
+      showToast("Removed already-owned items from your cart");
+      return;
+    }
+    setRemovingOwned(true);
+  }
+
   const totalCents = cart.reduce((acc, i) => acc + i.priceCents, 0);
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
-    if (cart.length === 0) return;
+    if (cart.length === 0 || hasDuplicateOwned) return;
 
     setError(null);
     setSubmitting(true);
@@ -150,41 +231,93 @@ export default function UnifiedCheckoutPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4">
-            <h2 className="font-headline text-headline-sm text-on-surface pb-3 border-b border-outline-variant">
-              Cart Items ({cart.length})
-            </h2>
-            <div className="flex flex-col gap-3">
-              {cart.map((item) => (
-                <div
-                  key={`${item.itemType}-${item.slug}`}
-                  className="p-4 rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-4"
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant">
+              <h2 className="font-headline text-headline-sm text-on-surface">
+                Cart Items ({cart.length})
+              </h2>
+              {hasDuplicateOwned && (
+                <button
+                  type="button"
+                  onClick={handleRemoveOwnedItems}
+                  disabled={removingOwned}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-error-container text-on-error-container hover:opacity-90 font-label text-label-sm cursor-pointer disabled:opacity-60"
                 >
-                  <div className="min-w-0">
-                    <span className="font-label text-label-sm text-primary uppercase">
-                      {item.itemType}
-                      {item.licenseTier ? ` · ${item.licenseTier}` : ""}
-                    </span>
-                    <p className="font-title text-title-md text-on-surface truncate">
-                      {item.title}
-                    </p>
-                    <p className="font-body text-body-sm text-on-surface-variant truncate">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4 shrink-0">
-                    <span className="font-mono text-mono-md font-semibold text-on-surface tabular-nums">
-                      {formatPrice(item.priceCents)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeFromCart(item.slug, item.itemType)}
-                      className="text-on-surface-variant hover:text-error font-label text-label-sm cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  </div>
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    delete_sweep
+                  </span>
+                  Remove Already-Owned Items
+                </button>
+              )}
+            </div>
+
+            {hasDuplicateOwned && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-md bg-error-container/70 border border-error/30 text-on-error-container flex items-start gap-2.5"
+              >
+                <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
+                  warning
+                </span>
+                <div className="flex flex-col gap-1 font-body text-body-sm">
+                  <span className="font-label text-label-md">
+                    Duplicate purchase blocked
+                  </span>
+                  <span>
+                    You already own {duplicateOwnedItems.length} item{duplicateOwnedItems.length === 1 ? "" : "s"} in your cart. Remove already-owned items before completing checkout to avoid duplicate charges.
+                  </span>
                 </div>
-              ))}
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3">
+              {cart.map((item) => {
+                const owned = isItemOwned(item);
+                return (
+                  <div
+                    key={`${item.itemType}-${item.slug}`}
+                    className={`p-4 rounded-md border flex items-center justify-between gap-4 ${
+                      owned
+                        ? "bg-error-container/25 border-error/50"
+                        : "bg-surface-container-low border-outline-variant"
+                    }`}
+                  >
+                    <div className="min-w-0 flex flex-col gap-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-label text-label-sm text-primary uppercase">
+                          {item.itemType}
+                          {item.licenseTier ? ` · ${item.licenseTier}` : ""}
+                        </span>
+                        {owned && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary font-label text-[11px]">
+                            <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                              verified
+                            </span>
+                            Already Owned
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-title text-title-md text-on-surface truncate">
+                        {item.title}
+                      </p>
+                      <p className="font-body text-body-sm text-on-surface-variant truncate">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4 shrink-0">
+                      <span className="font-mono text-mono-md font-semibold text-on-surface tabular-nums">
+                        {formatPrice(item.priceCents)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.slug, item.itemType)}
+                        className="text-on-surface-variant hover:text-error font-label text-label-sm cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -273,16 +406,28 @@ export default function UnifiedCheckoutPage() {
                 </div>
               </div>
 
+              {hasDuplicateOwned && (
+                <p
+                  role="status"
+                  className="p-3 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface-variant"
+                >
+                  Checkout is disabled while your cart contains already-owned items. Use{" "}
+                  <strong className="text-on-surface">Remove Already-Owned Items</strong> to continue.
+                </p>
+              )}
+
               <button
                 type="submit"
-                disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-60"
+                disabled={submitting || hasDuplicateOwned}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   lock
                 </span>
                 {submitting
                   ? "Confirming Order..."
+                  : hasDuplicateOwned
+                  ? "Remove Already-Owned Items to Checkout"
                   : `Complete Purchase · ${formatPrice(totalCents)}`}
               </button>
             </form>

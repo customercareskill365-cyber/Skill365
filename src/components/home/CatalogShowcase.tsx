@@ -214,7 +214,7 @@ export function CatalogShowcase({
                     </span>
                   </div>
                 </div>
-                <span className="font-mono text-mono-md text-primary tabular-nums">365/yr</span>
+                <span className="font-mono text-mono-md text-primary tabular-nums">365 Days</span>
               </div>
             </div>
           </div>

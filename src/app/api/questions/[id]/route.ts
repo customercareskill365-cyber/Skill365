@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 
 const answerSchema = z.object({
-  answer: z.string().trim().min(3, "Answer cannot be empty"),
+  answer: z.string().trim().min(1, "Answer cannot be empty"),
 });
 
 export async function PATCH(
@@ -17,6 +17,29 @@ export async function PATCH(
 
   const { id } = await context.params;
   try {
+    const existing = await prisma.question.findUnique({
+      where: { id },
+      include: {
+        lesson: {
+          select: {
+            module: { select: { course: { select: { instructorId: true } } } },
+          },
+        },
+        webinar: { select: { hostId: true } },
+      },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    }
+
+    const isOwner =
+      existing.lesson?.module.course.instructorId === auth.user.id ||
+      existing.webinar?.hostId === auth.user.id;
+    if (auth.user.role !== UserRole.ADMIN && !isOwner) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await req.json();
     const parsed = answerSchema.safeParse(body);
     if (!parsed.success) {

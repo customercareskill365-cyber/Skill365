@@ -85,8 +85,12 @@ export function MobileBottomNav() {
         </button>
 
         <Link
-          href={user ? workspaceHref : "/signin"}
-          className="flex flex-col items-center justify-center py-1 rounded text-on-surface-variant"
+          href={user ? "/account" : "/signin"}
+          className={`flex flex-col items-center justify-center py-1 rounded ${
+            pathname === "/account" || pathname.startsWith("/account/")
+              ? "text-primary"
+              : "text-on-surface-variant"
+          }`}
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
             {user ? "verified_user" : "login"}

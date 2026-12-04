@@ -23,6 +23,14 @@ export interface CartItem {
   imageUrl?: string | null;
 }
 
+export type ToastVariant = "success" | "error" | "info";
+
+interface ToastState {
+  id: number;
+  message: string;
+  variant: ToastVariant;
+}
+
 interface AppContextValue {
   user: AuthUser | null;
   authLoading: boolean;
@@ -37,7 +45,7 @@ interface AppContextValue {
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   toast: string | null;
-  showToast: (message: string) => void;
+  showToast: (message: string, variant?: ToastVariant) => void;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -51,17 +59,18 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toastState, setToastState] = useState<ToastState | null>(null);
 
-  const showToast = useCallback((message: string) => {
-    setToast(message);
+  const showToast = useCallback((message: string, variant: ToastVariant = "success") => {
+    setToastState({ id: Date.now(), message, variant });
   }, []);
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 2600);
+    if (!toastState) return;
+    const duration = toastState.variant === "error" ? 3600 : 2800;
+    const timer = setTimeout(() => setToastState(null), duration);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toastState]);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -167,21 +176,31 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         clearCart,
         cartOpen,
         setCartOpen,
-        toast,
+        toast: toastState?.message ?? null,
         showToast,
       }}
     >
       {children}
-      {toast && !cartOpen && (
+      {toastState && !cartOpen && (
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 right-6 z-50 inline-flex items-center gap-2.5 px-4 py-3 rounded-md bg-inverse-surface text-inverse-on-surface shadow-lg border border-outline-variant"
+          role={toastState.variant === "error" ? "alert" : "status"}
+          aria-live={toastState.variant === "error" ? "assertive" : "polite"}
+          className={`fixed bottom-20 md:bottom-6 right-6 z-50 inline-flex items-center gap-2.5 px-4 py-3 rounded-md shadow-lg max-w-sm border ${
+            toastState.variant === "error"
+              ? "bg-error text-on-error border-error"
+              : toastState.variant === "info"
+              ? "bg-primary text-on-primary border-primary"
+              : "bg-inverse-surface text-inverse-on-surface border-outline-variant"
+          }`}
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            check_circle
+          <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+            {toastState.variant === "error"
+              ? "error"
+              : toastState.variant === "info"
+              ? "info"
+              : "check_circle"}
           </span>
-          <span className="font-label text-label-md">{toast}</span>
+          <span className="font-label text-label-md">{toastState.message}</span>
         </div>
       )}
     </AppContext.Provider>

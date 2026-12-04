@@ -196,8 +196,17 @@ export function LessonPlayerClient({
       <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2 text-body-sm">
-            <Link href="/dashboard" className="text-primary font-label hover:underline">
-              Dashboard
+            <Link
+              href={
+                user?.role === "TRAINER" || user?.role === "ADMIN"
+                  ? "/trainer"
+                  : "/dashboard"
+              }
+              className="text-primary font-label hover:underline"
+            >
+              {user?.role === "TRAINER" || user?.role === "ADMIN"
+                ? "Trainer Studio"
+                : "Dashboard"}
             </Link>
             <span className="text-on-surface-variant">/</span>
             <Link
@@ -303,7 +312,9 @@ export function LessonPlayerClient({
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/15">
                   <span className="font-body text-body-sm text-[#C4C5D7]">
-                    Review the structured notes &amp; starter worksheet below, then mark complete.
+                    {initialEnrolled
+                      ? "Review the structured notes & starter worksheet below, then mark complete."
+                      : "Free preview mode — enroll to track progress & earn your certificate."}
                   </span>
                   <a
                     href={`/api/downloads/${course.slug}?lessonId=${activeLesson.id}`}
@@ -398,8 +409,8 @@ export function LessonPlayerClient({
                 <h3 className="font-headline text-headline-sm text-on-surface">
                   Lesson Guide &amp; Implementation Notes
                 </h3>
-                <div className="space-y-3 font-body text-body-md text-on-surface-variant leading-relaxed whitespace-pre-line">
-                  {activeLesson.contentMd.replace(/^###\s+/gm, "").replace(/\*\*/g, "")}
+                <div className="flex flex-col gap-3">
+                  {renderLessonNotes(activeLesson.contentMd)}
                 </div>
               </div>
             </section>
@@ -564,4 +575,136 @@ export function LessonPlayerClient({
       </div>
     </div>
   );
+}
+
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const segments = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return segments.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-on-surface">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[13px] text-primary"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function renderLessonNotes(md: string): React.ReactNode {
+  const normalized = md
+    .replace(/\*\*Student Q&A\*\*\s+tab below/gi, "**Student Q&A** section below")
+    .replace(/Student Q&A tab below/gi, "Student Q&A section below");
+
+  const lines = normalized.split(/\r?\n/);
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith("### ")) {
+      blocks.push(
+        <h4
+          key={`h3-${i}`}
+          className="font-title text-title-md text-on-surface pt-2 first:pt-0"
+        >
+          {renderInlineMarkdown(trimmed.slice(4))}
+        </h4>
+      );
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith("## ")) {
+      blocks.push(
+        <h4
+          key={`h2-${i}`}
+          className="font-headline text-headline-sm text-on-surface pt-2 first:pt-0"
+        >
+          {renderInlineMarkdown(trimmed.slice(3))}
+        </h4>
+      );
+      i++;
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      const startIdx = i;
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+        i++;
+      }
+      blocks.push(
+        <ul
+          key={`ul-${startIdx}`}
+          className="list-disc pl-5 space-y-1.5 font-body text-body-md text-on-surface-variant leading-relaxed"
+        >
+          {items.map((item, idx) => (
+            <li key={idx}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      const startIdx = i;
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
+        i++;
+      }
+      blocks.push(
+        <ol
+          key={`ol-${startIdx}`}
+          className="list-decimal pl-5 space-y-1.5 font-body text-body-md text-on-surface-variant leading-relaxed"
+        >
+          {items.map((item, idx) => (
+            <li key={idx}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
+    const paraLines: string[] = [];
+    const startIdx = i;
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !lines[i].trim().startsWith("## ") &&
+      !lines[i].trim().startsWith("### ") &&
+      !/^[-*]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    blocks.push(
+      <p
+        key={`p-${startIdx}`}
+        className="font-body text-body-md text-on-surface-variant leading-relaxed"
+      >
+        {renderInlineMarkdown(paraLines.join(" "))}
+      </p>
+    );
+  }
+
+  return blocks;
 }

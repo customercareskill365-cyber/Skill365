@@ -151,7 +151,7 @@ export function CourseCheckoutPanel({
                     <span className="font-mono text-mono-md text-primary tabular-nums">+$39</span>
                   </span>
                   <span className="font-body text-body-sm text-on-surface-variant">
-                    Includes 200+ Executive AI Prompts + Notion Creator OS (save 50% at checkout).
+                    Includes Executive AI Prompt Library + Notion Creator OS (save 42% at checkout).
                   </span>
                 </span>
               </label>

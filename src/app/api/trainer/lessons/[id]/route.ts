@@ -38,7 +38,10 @@ export async function PATCH(
   const body = await req.json();
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid lesson update" }, { status: 400 });
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid lesson update" },
+      { status: 400 }
+    );
   }
 
   const updated = await prisma.lesson.update({
@@ -80,7 +83,9 @@ export async function DELETE(
   });
   await prisma.course.update({
     where: { id: courseId },
-    data: { lessonCountLabel: `${remaining} lessons · ${durationLabel}` },
+    data: {
+      lessonCountLabel: `${remaining} ${remaining === 1 ? "lesson" : "lessons"} · ${durationLabel}`,
+    },
   });
 
   return NextResponse.json({ ok: true });
