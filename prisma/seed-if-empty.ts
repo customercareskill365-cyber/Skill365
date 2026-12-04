@@ -1,8 +1,6 @@
-/**
- * Used when the app starts on a server: loads the demo courses and accounts
- * only if the database has no users yet, so redeploys never wipe real data.
- */
+/** Loads demo data only if the database has no users (local helper). */
 import { PrismaClient } from "@prisma/client";
+import { seedDemoData } from "./seed";
 
 async function run() {
   const prisma = new PrismaClient();
@@ -12,11 +10,11 @@ async function run() {
       console.log(`Database already has ${users} users — skipping demo data.`);
       return;
     }
+    console.log("Empty database — loading demo data…");
+    await seedDemoData();
   } finally {
     await prisma.$disconnect();
   }
-  console.log("Empty database — loading demo data…");
-  await import("./seed");
 }
 
 run().catch((e) => {

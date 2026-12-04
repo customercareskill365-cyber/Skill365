@@ -23,7 +23,7 @@ function makeLessons(
   }));
 }
 
-async function main() {
+export async function seedDemoData() {
   console.log("Seeding Skill 365 LMS database...");
 
   // Clear existing data cleanly in dependency order so seed is idempotent
@@ -1139,11 +1139,14 @@ async function main() {
   });
 }
 
-main()
-  .catch((e) => {
-    console.error("Seed error:", e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+// Run directly (npm run db:seed): seed and exit. When imported by the app, only export.
+if (typeof require !== "undefined" && require.main === module) {
+  seedDemoData()
+    .catch((e) => {
+      console.error("Seed error:", e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
