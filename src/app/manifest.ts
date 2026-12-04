@@ -1,15 +1,18 @@
 import type { MetadataRoute } from "next";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export default function manifest(): MetadataRoute.Manifest {
+export const dynamic = "force-dynamic";
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { branding, appearance } = await getSiteSettings();
   return {
-    name: "Skill 365 — Learning Hub",
-    short_name: "Skill 365",
-    description:
-      "Self-paced recorded courses, production-ready digital products, and live expert webinars built for continuous learning.",
+    name: branding.tagline ? `${branding.siteName} — ${branding.tagline}` : branding.siteName,
+    short_name: branding.siteName.slice(0, 24),
+    description: branding.footerAbout,
     start_url: "/",
     display: "standalone",
-    background_color: "#FAF8FF",
-    theme_color: "#0037B0",
+    background_color: appearance.light.background,
+    theme_color: appearance.light.primary,
     orientation: "portrait-primary",
     icons: [
       {

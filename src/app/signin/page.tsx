@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { RabbitMascot } from "@/components/mascot/RabbitMascot";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { useRouter } from "next/navigation";
 import { UserRole } from "@prisma/client";
 import { useApp } from "@/components/providers/AppProviders";
@@ -49,6 +51,8 @@ const ROLE_CONFIG: Record<
 export default function SignInPage() {
   const router = useRouter();
   const { refreshUser, showToast, theme, toggleTheme } = useApp();
+  const { branding, customer } = useSiteSettings();
+  const siteName = branding.siteName;
 
   const [role, setRole] = useState<RoleTab>("LEARNER");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -110,7 +114,7 @@ export default function SignInPage() {
         }
         await refreshUser();
         setFeedback("Account created! Opening your Learner workspace...");
-        showToast("Welcome to Skill 365!");
+        showToast(`Welcome to ${siteName}!`);
         router.push(data.redirectTo || "/dashboard");
         return;
       }
@@ -175,18 +179,14 @@ export default function SignInPage() {
             href="/"
             className="inline-flex items-center gap-2.5 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
           >
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                school
-              </span>
-            </span>
-            <span className="font-headline text-headline-sm text-on-surface">Skill 365</span>
+            <BrandLogo />
           </Link>
           <div className="mr-auto -ml-2">
-            <RabbitMascot />
+            {customer.showMascot && <RabbitMascot />}
           </div>
 
           <div className="flex items-center gap-3">
+            {customer.showThemeToggle && (
             <button
               type="button"
               onClick={toggleTheme}
@@ -197,6 +197,7 @@ export default function SignInPage() {
                 {theme === "dark" ? "light_mode" : "dark_mode"}
               </span>
             </button>
+            )}
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:text-primary-container"
@@ -215,11 +216,11 @@ export default function SignInPage() {
           <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-6">
             <div className="flex flex-col gap-1.5 text-center">
               <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
-                {mode === "signup" ? "Create Learner Account" : "Sign in to Skill 365"}
+                {mode === "signup" ? "Create Learner Account" : `Sign in to ${siteName}`}
               </h1>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
                 {mode === "signup"
-                  ? "Join Skill 365 to track course progress, downloads, and webinar seats."
+                  ? `Join ${siteName} to track course progress, downloads, and webinar seats.`
                   : cfg.subtitle}
               </p>
             </div>
@@ -395,11 +396,11 @@ export default function SignInPage() {
               )}
             </form>
 
-            {role === "LEARNER" && (
+            {role === "LEARNER" && (customer.allowSignup || mode === "signup") && (
               <div className="text-center font-body text-body-sm text-on-surface-variant">
                 {mode === "signin" ? (
                   <>
-                    New to Skill 365?{" "}
+                    New to {siteName}?{" "}
                     <button
                       type="button"
                       onClick={() => {
@@ -523,7 +524,7 @@ export default function SignInPage() {
 
       <footer className="py-4 px-6 border-t border-outline-variant bg-surface-container-lowest text-center flex flex-col sm:flex-row items-center justify-between gap-2 max-w-7xl mx-auto w-full">
         <span className="font-body text-body-sm text-on-surface-variant">
-          © 2026 Skill 365. All rights reserved.
+          {branding.copyright}
         </span>
         <span className="font-body text-body-sm text-on-surface-variant">
           Need help? hello@skill365.edu

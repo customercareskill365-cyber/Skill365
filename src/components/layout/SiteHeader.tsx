@@ -5,11 +5,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
 import { RabbitMascot } from "@/components/mascot/RabbitMascot";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { NavItemLink, isActiveLink } from "@/components/layout/NavItemLink";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, theme, toggleTheme, cart, setCartOpen, signOut } = useApp();
+  const { navigation, customer } = useSiteSettings();
+  const headerLinks = navigation.header.filter((link) => link.visible);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -62,55 +67,33 @@ export function SiteHeader() {
       className="no-print sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 xl:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3 xl:gap-4">
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 min-w-0">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+            className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
           >
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                school
-              </span>
-            </span>
-            <span className="font-headline text-headline-sm text-on-surface whitespace-nowrap">
-              Skill 365
-            </span>
+            <BrandLogo />
           </Link>
-          <RabbitMascot />
+          {customer.showMascot && <RabbitMascot />}
         </div>
 
         <nav
           aria-label="Primary navigation"
           className="hidden lg:flex items-center gap-6 whitespace-nowrap"
         >
-          <Link
-            href="/#courses"
-            className="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change whitespace-nowrap"
-          >
-            Courses
-          </Link>
-          <Link
-            href="/#products"
-            className="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change whitespace-nowrap"
-          >
-            Digital Products
-          </Link>
-          <Link
-            href="/#webinars"
-            className="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change whitespace-nowrap"
-          >
-            Live Webinars
-          </Link>
-          <Link
-            href="/contact"
-            className={`font-label text-label-lg transition-colors duration-state-change ease-state-change whitespace-nowrap ${
-              pathname === "/contact"
-                ? "text-primary"
-                : "text-on-surface-variant hover:text-primary"
-            }`}
-          >
-            Contact
-          </Link>
+          {headerLinks.map((link) => (
+            <NavItemLink
+              key={link.id}
+              link={link}
+              className={`font-label text-label-lg transition-colors duration-state-change ease-state-change whitespace-nowrap ${
+                isActiveLink(pathname, link.href)
+                  ? "text-primary"
+                  : "text-on-surface-variant hover:text-primary"
+              }`}
+            >
+              {link.label}
+            </NavItemLink>
+          ))}
           {user && (
             <Link
               href={workspaceHref}
@@ -126,6 +109,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {customer.showThemeToggle && (
           <button
             type="button"
             onClick={toggleTheme}
@@ -137,6 +121,7 @@ export function SiteHeader() {
               {theme === "dark" ? "light_mode" : "dark_mode"}
             </span>
           </button>
+          )}
 
           <button
             id="cart-button"
@@ -227,50 +212,23 @@ export function SiteHeader() {
             aria-label="Mobile and tablet navigation"
             className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1"
           >
-            <Link
-              href="/#courses"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change"
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                menu_book
-              </span>
-              <span>Courses</span>
-            </Link>
-            <Link
-              href="/#products"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change"
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                inventory_2
-              </span>
-              <span>Digital Products</span>
-            </Link>
-            <Link
-              href="/#webinars"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change"
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                video_camera_front
-              </span>
-              <span>Live Webinars</span>
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setMenuOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
-                pathname === "/contact"
-                  ? "bg-surface-container-low text-primary"
-                  : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                mail
-              </span>
-              <span>Contact</span>
-            </Link>
+            {headerLinks.map((link) => (
+              <NavItemLink
+                key={link.id}
+                link={link}
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                  isActiveLink(pathname, link.href)
+                    ? "bg-surface-container-low text-primary"
+                    : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  {link.icon || "link"}
+                </span>
+                <span>{link.label}</span>
+              </NavItemLink>
+            ))}
 
             {user ? (
               <>

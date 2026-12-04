@@ -1,32 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactFormClient } from "@/components/contact/ContactFormClient";
+import { getSiteSettings } from "@/lib/site-settings";
+import { getSocialLinks, SOCIAL_LABELS, SocialIcon, whatsappHref } from "@/components/brand/SocialIcons";
 
-export const metadata: Metadata = {
-  title: "Contact — Skill 365",
-  description:
-    "Reach out to the Skill 365 team for course inquiries, team & bulk licenses, custom bundles, or technical support.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { branding, customer } = await getSiteSettings();
+  return {
+    title: `Contact — ${branding.siteName}`,
+    description: customer.contactPage.intro,
+  };
+}
 
-const QUICK_ANSWERS = [
-  {
-    question: "How do team & bulk licenses work?",
-    answer:
-      "Every digital template, prompt library, and bundle includes a Team License tier for up to 10 seats. Need 15+ seats or custom invoicing? Choose Team & Bulk Licenses in the form.",
-  },
-  {
-    question: "How can employers verify my certificate?",
-    answer:
-      "Completing 100% of a recorded course issues a unique credential code (S365-CERT-...) with a public verification page at /certificates/[code] ready to share or print.",
-  },
-  {
-    question: "Where do I access purchased courses and downloads?",
-    answer:
-      "Prototype checkout unlocks courses, Notion templates, prompt packs, and webinar seats immediately inside your Learner Dashboard (/dashboard). Demo credentials are also available on /signin.",
-  },
-] as const;
+export default async function ContactPage() {
+  const { branding, customer } = await getSiteSettings();
+  const page = customer.contactPage;
+  const waHref = whatsappHref(branding.whatsappNumber);
+  const socials = getSocialLinks(branding).filter(
+    (s) => s.key !== "whatsapp" && s.key !== "email"
+  );
 
-export default function ContactPage() {
   return (
     <div className="bg-surface">
       {/* Page Hero */}
@@ -54,16 +47,16 @@ export default function ContactPage() {
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   support_agent
                 </span>
-                <span className="font-label text-label-md">Get in Touch</span>
+                <span className="font-label text-label-md">{page.badge}</span>
               </span>
             </div>
 
             <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
-              Contact Skill 365
+              {page.heading}
             </h1>
 
             <p className="font-body text-body-lg text-on-surface-variant text-pretty">
-              Questions about recorded courses, team licenses, custom bundles, or trainer partnerships? Reach our support and partnerships team below.
+              {page.intro}
             </p>
           </div>
         </div>
@@ -74,7 +67,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Contact Form */}
           <div className="lg:col-span-7">
-            <ContactFormClient />
+            <ContactFormClient topics={customer.contactTopics} />
           </div>
 
           {/* Right Column: Direct Channels & Quick Answers */}
@@ -89,13 +82,14 @@ export default function ContactPage() {
                   <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                     schedule
                   </span>
-                  &lt; 24 hours
+                  {page.responseTime}
                 </span>
               </div>
 
               <div className="flex flex-col gap-3">
+                {branding.contactEmail && (
                 <a
-                  href="mailto:hello@skill365.edu"
+                  href={`mailto:${branding.contactEmail}`}
                   className="p-3.5 rounded-md bg-surface-container-low border border-outline-variant hover:border-primary flex items-center justify-between gap-3 transition-colors duration-state-change ease-state-change"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -109,7 +103,7 @@ export default function ContactPage() {
                         Email Support
                       </span>
                       <span className="font-title text-title-md text-on-surface truncate">
-                        hello@skill365.edu
+                        {branding.contactEmail}
                       </span>
                     </div>
                   </div>
@@ -120,9 +114,11 @@ export default function ContactPage() {
                     arrow_forward
                   </span>
                 </a>
+                )}
 
+                {waHref && (
                 <a
-                  href="https://wa.me/15550192834"
+                  href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-3.5 rounded-md bg-surface-container-low border border-outline-variant hover:border-primary flex items-center justify-between gap-3 transition-colors duration-state-change ease-state-change"
@@ -138,7 +134,7 @@ export default function ContactPage() {
                         WhatsApp
                       </span>
                       <span className="font-mono text-mono-md text-on-surface truncate">
-                        +1 (555) 019-2834
+                        {branding.whatsappNumber}
                       </span>
                     </div>
                   </div>
@@ -149,65 +145,44 @@ export default function ContactPage() {
                     open_in_new
                   </span>
                 </a>
+                )}
               </div>
 
+              {socials.length > 0 && (
               <div className="flex flex-col gap-2.5 pt-2 border-t border-outline-variant">
                 <span className="font-label text-label-sm text-on-surface-variant uppercase">
                   Social Channels
                 </span>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <a
-                    href="https://linkedin.com/company/skill365"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Skill 365 on LinkedIn"
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change"
-                  >
-                    <svg className="w-4 h-4 fill-current text-primary" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                    </svg>
-                    <span className="font-label text-label-md">LinkedIn</span>
-                  </a>
-
-                  <a
-                    href="https://instagram.com/skill365"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Skill 365 on Instagram"
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change"
-                  >
-                    <svg className="w-4 h-4 fill-current text-primary" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-                    </svg>
-                    <span className="font-label text-label-md">Instagram</span>
-                  </a>
-
-                  <a
-                    href="https://facebook.com/skill365"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Skill 365 on Facebook"
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change"
-                  >
-                    <svg className="w-4 h-4 fill-current text-primary" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z" />
-                    </svg>
-                    <span className="font-label text-label-md">Facebook</span>
-                  </a>
+                  {socials.map((social) => (
+                    <a
+                      key={social.key}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${branding.siteName} on ${SOCIAL_LABELS[social.key]}`}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change"
+                    >
+                      <SocialIcon name={social.key} className="w-4 h-4 text-primary" />
+                      <span className="font-label text-label-md">{SOCIAL_LABELS[social.key]}</span>
+                    </a>
+                  ))}
                 </div>
               </div>
+              )}
 
               <div className="p-3 rounded-md bg-surface-container-low border border-outline-variant flex items-center gap-2.5">
                 <span className="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">
                   bolt
                 </span>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  Typical reply time: <strong className="text-on-surface">&lt; 24 hours</strong> (Monday–Friday).
+                  Typical reply time: <strong className="text-on-surface">{page.responseTime}</strong> (Monday–Friday).
                 </p>
               </div>
             </section>
 
             {/* Quick Answers Card */}
+            {page.faqs.length > 0 && (
             <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-4">
               <div className="flex items-center gap-2 pb-3 border-b border-outline-variant">
                 <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">
@@ -219,9 +194,9 @@ export default function ContactPage() {
               </div>
 
               <div className="flex flex-col gap-4">
-                {QUICK_ANSWERS.map((faq) => (
+                {page.faqs.map((faq, index) => (
                   <div
-                    key={faq.question}
+                    key={`${faq.question}-${index}`}
                     className="p-4 rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-1.5"
                   >
                     <h3 className="font-title text-title-md text-on-surface">
@@ -234,6 +209,7 @@ export default function ContactPage() {
                 ))}
               </div>
             </section>
+            )}
           </aside>
         </div>
       </section>

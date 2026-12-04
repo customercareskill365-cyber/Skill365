@@ -57,11 +57,12 @@ const config: Config = {
         "dark-on-primary": "#002682",
       },
       borderRadius: {
-        sm: "4px",
-        DEFAULT: "8px",
-        md: "12px",
-        lg: "16px",
-        xl: "24px",
+        // Driven by the Admin "Corner style" setting (falls back to the original sizes)
+        sm: "var(--radius-sm, 4px)",
+        DEFAULT: "var(--radius, 8px)",
+        md: "var(--radius-md, 12px)",
+        lg: "var(--radius-lg, 16px)",
+        xl: "var(--radius-xl, 24px)",
         full: "9999px",
       },
       spacing: {

@@ -96,10 +96,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     refreshUser();
 
     try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === "dark") {
+      // The inline script in layout.tsx already applied the saved or Admin-default theme.
+      if (document.documentElement.classList.contains("dark")) {
         setTheme("dark");
-        document.documentElement.classList.add("dark");
       }
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {

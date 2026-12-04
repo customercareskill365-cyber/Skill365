@@ -14,7 +14,25 @@ A full-stack **Progressive Web App (PWA)** built with **Next.js 15 (App Router, 
   - Sign In / Learner Self-Signup (`/signin`) with role tabs (`Learner`, `Trainer`, `Admin`), HTTP-only JWT cookies (`jose`), `bcryptjs` hashing, and optional Google/LinkedIn OAuth endpoints.
   - **Learner Workspace (`/dashboard`):** Active study stats, Continue Learning spotlight, course progress tracking, Lesson Player (`/learn/[slug]`), Verified Certificates (`/certificates/[code]` with print/PDF export), Interactive Prompt/Template viewers (`/downloads/...`), and Webinar Waiting Room (`/webinars/[slug]` with `.ics` calendar export).
   - **Trainer Portal (`/trainer`):** Create courses, manage modules/lessons, schedule/update live webinars, and respond to Student Q&A.
-  - **Admin Portal (`/admin`):** Platform revenue/engagement analytics, catalog pricing & visibility management, and user role/access controls.
+  - **Admin Portal (`/admin`):** Platform revenue/engagement analytics, catalog pricing & visibility management, user role/access controls, and the no-code **Site Editor** (see below).
+
+## Admin Site Editor (no code)
+
+Signed in as an **Admin**, open **Admin Portal → Site Editor** to change the whole customer-facing PWA without touching code. Changes are saved as a draft, shown instantly in a **live preview**, and go live for everyone only when you press **Publish** (with **Undo**, **Discard changes** and **Reset to original** at any time).
+
+| Tab | What the Admin can change |
+| --- | --- |
+| **Branding** | Upload or replace the logo, logo size, icon tile, favicon, site name, tagline, footer text, copyright, contact email, WhatsApp number and social links (empty = hidden). |
+| **Appearance** | Ready-made color themes, every light- and dark-mode color (with readability checks), heading and body fonts, corner style, default theme, footer style. |
+| **Page Builder** | Home page blocks: drag-and-drop to reorder, show/hide, edit words and pictures, duplicate, remove, and add new blocks (text, picture banner, call to action, numbers, questions & answers). |
+| **Navigation** | Header menu and footer links: add, rename, re-link, reorder by drag-and-drop, hide, set icons, open in new tab. |
+| **Customer Options** | Turn learner sign-ups, the light/dark button, the Rabbit Mascot, the install-app prompt and the mobile bottom bar on or off; announcement bar; Contact page text, quick answers and form topics. |
+| **Photos & Files** | Upload pictures (drag-and-drop, PNG/JPG/WebP/GIF/ICO up to 5 MB), describe them, copy links, delete unused ones. |
+| **Messages** | Inbox of everything sent from the Contact page: read, add private notes, reply by email, mark replied, archive, delete. |
+
+Courses, digital products and webinars are added, edited and removed in **Catalog & Pricing**; the Page Builder blocks show them automatically.
+
+Under the hood: settings live in the `SiteSetting` table (validated with Zod in `src/lib/site-settings-schema.ts`), uploads in `MediaAsset` (served from `/api/media/:id`), and contact messages in `ContactMessage`. All editor APIs under `/api/admin/*` require the Admin role.
 
 ## Quick Start
 

@@ -1,45 +1,67 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { SiteSettingsProvider } from "@/components/providers/SiteSettingsProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { PwaManager } from "@/components/pwa/PwaManager";
+import { getSiteSettings } from "@/lib/site-settings";
+import { buildThemeCss, googleFontsHref } from "@/lib/site-settings-schema";
 
-export const metadata: Metadata = {
-  title: "Skill 365 — Recorded Courses, Digital Products & Live Webinars",
-  description:
-    "Self-paced recorded courses, production-ready templates, and live expert webinars built to help professionals and creators ship faster.",
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "Skill 365",
-  },
-  icons: {
-    icon: [
-      { url: "/icons/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+// Every page reads the Admin's live branding/theme settings.
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { branding } = await getSiteSettings();
+  const favicon = branding.faviconUrl || branding.logoUrl;
+  return {
+    title: branding.tagline ? `${branding.siteName} — ${branding.tagline}` : branding.siteName,
+    description: branding.footerAbout,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: branding.siteName,
+    },
+    icons: favicon
+      ? { icon: [{ url: favicon }], apple: [{ url: favicon }] }
+      : {
+          icon: [
+            { url: "/icons/icon.svg", type: "image/svg+xml" },
+            { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          ],
+          apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+        },
+  };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const { appearance } = await getSiteSettings();
+  return {
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: appearance.light.primary },
+      { media: "(prefers-color-scheme: dark)", color: appearance.dark.background },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-};
+    width: "device-width",
+    initialScale: 1,
+  };
+}
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0037B0" },
-    { media: "(prefers-color-scheme: dark)", color: "#11131B" },
-  ],
-  width: "device-width",
-  initialScale: 1,
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
+  const { appearance, customer } = settings;
+  // Visitors' own light/dark choice wins only while the theme switch is offered.
+  const themeScript = `(function(){try{var d=${JSON.stringify(appearance.defaultTheme)};var s=${
+    customer.showThemeToggle ? "localStorage.getItem('skill365_theme')" : "null"
+  };var dark=s?s==='dark':(d==='dark'||(d==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));if(dark){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -47,21 +69,22 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('skill365_theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
-          }}
-        />
+        <link rel="stylesheet" href={googleFontsHref(appearance)} />
+        <style id="site-theme" dangerouslySetInnerHTML={{ __html: buildThemeCss(appearance) }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
-        <AppProviders>
-          <PwaManager />
-          <SiteHeader />
-          <CartDrawer />
-          <main className="flex-1 flex flex-col">{children}</main>
-          <SiteFooter />
-          <MobileBottomNav />
-        </AppProviders>
+        <SiteSettingsProvider initial={settings}>
+          <AppProviders>
+            <PwaManager />
+            <AnnouncementBar />
+            <SiteHeader />
+            <CartDrawer />
+            <main className="flex-1 flex flex-col">{children}</main>
+            <SiteFooter />
+            <MobileBottomNav />
+          </AppProviders>
+        </SiteSettingsProvider>
       </body>
     </html>
   );

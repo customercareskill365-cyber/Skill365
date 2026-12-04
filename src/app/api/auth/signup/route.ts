@@ -3,6 +3,7 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, setSessionCookie, signSessionToken } from "@/lib/auth";
+import { getSiteSettings } from "@/lib/site-settings";
 
 const signUpSchema = z.object({
   name: z.string().trim().min(2, "Full name must be at least 2 characters"),
@@ -13,6 +14,14 @@ const signUpSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const settings = await getSiteSettings();
+    if (!settings.customer.allowSignup) {
+      return NextResponse.json(
+        { error: "New account sign-ups are currently closed. Please contact us for access." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const parsed = signUpSchema.safeParse(body);
     if (!parsed.success) {

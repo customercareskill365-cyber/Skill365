@@ -6,6 +6,37 @@ import { useRouter } from "next/navigation";
 import { UserRole } from "@prisma/client";
 import { useApp } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+import { SiteStudio, type StudioPanel } from "@/components/admin/studio/SiteStudio";
+import { MediaLibrary } from "@/components/admin/studio/MediaLibrary";
+import { MessagesPanel } from "@/components/admin/studio/MessagesPanel";
+import { Card } from "@/components/admin/studio/fields";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+
+type AdminTab =
+  | "analytics"
+  | "catalog"
+  | "users"
+  | StudioPanel
+  | "media"
+  | "messages";
+
+const BUSINESS_TABS: { id: AdminTab; label: string; icon: string }[] = [
+  { id: "analytics", label: "Orders & Analytics", icon: "monitoring" },
+  { id: "catalog", label: "Catalog & Pricing", icon: "sell" },
+  { id: "users", label: "Users & Permissions", icon: "group" },
+];
+
+const SITE_EDITOR_TABS: { id: AdminTab; label: string; icon: string }[] = [
+  { id: "branding", label: "Branding", icon: "branding_watermark" },
+  { id: "appearance", label: "Appearance", icon: "palette" },
+  { id: "pages", label: "Page Builder", icon: "view_agenda" },
+  { id: "navigation", label: "Navigation", icon: "menu" },
+  { id: "customer", label: "Customer Options", icon: "tune" },
+  { id: "media", label: "Photos & Files", icon: "photo_library" },
+  { id: "messages", label: "Messages", icon: "inbox" },
+];
+
+const STUDIO_PANELS: AdminTab[] = ["branding", "appearance", "pages", "navigation", "customer"];
 
 interface AdminOrderItem {
   id: string;
@@ -211,10 +242,34 @@ function parseUsdToCents(raw: string | undefined): number | null {
 export default function AdminPortalPage() {
   const router = useRouter();
   const { user, authLoading, showToast } = useApp();
+  const siteName = useSiteSettings().branding.siteName;
   const [data, setData] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
-  const [activeTab, setActiveTab] = useState<"analytics" | "catalog" | "users">("analytics");
+  const [activeTab, setActiveTab] = useState<AdminTab>("analytics");
+  const [studioOpened, setStudioOpened] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState<number | null>(null);
+  const isStudioTab = STUDIO_PANELS.includes(activeTab);
+
+  useEffect(() => {
+    if (isStudioTab) setStudioOpened(true);
+  }, [isStudioTab]);
+
+  // Open a tab from the URL, e.g. /admin?tab=branding
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab") as AdminTab | null;
+    if (tab && [...BUSINESS_TABS, ...SITE_EDITOR_TABS].some((t) => t.id === tab)) setActiveTab(tab);
+  }, []);
+
+  // Unread badge for the Messages tab
+  useEffect(() => {
+    fetch("/api/admin/messages", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { messages: { status: string }[] } | null) => {
+        if (json) setUnreadMessages(json.messages.filter((m) => m.status === "NEW").length);
+      })
+      .catch(() => undefined);
+  }, []);
 
   // Orders tab state
   const [orderSearch, setOrderSearch] = useState("");
@@ -743,10 +798,10 @@ export default function AdminPortalPage() {
             Admin Console
           </span>
           <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
-            Skill 365 Operations &amp; Analytics
+            {siteName} Operations &amp; Analytics
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant">
-            Configure catalog pricing, publish digital products, manage user roles, and monitor learner metrics.
+            Manage your catalog, users and orders — and change your site&apos;s content, look, logo and customer options with no code.
           </p>
         </div>
 
@@ -825,35 +880,68 @@ export default function AdminPortalPage() {
         </div>
       </section>
 
-      {/* Tabs */}
-      <div
-        role="tablist"
-        aria-label="Admin portal sections"
-        className="self-start inline-flex flex-wrap items-center gap-2 p-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant"
-      >
-        {(
-          [
-            { id: "analytics", label: "Orders & Analytics" },
-            { id: "catalog", label: "Catalog & Pricing" },
-            { id: "users", label: "Users & Permissions" },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            role="tab"
-            type="button"
-            aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded font-label text-label-lg transition-colors cursor-pointer ${
-              activeTab === tab.id
-                ? "bg-primary text-on-primary"
-                : "text-on-surface-variant hover:text-primary hover:bg-surface-container-low"
-            }`}
-          >
-            {tab.label}
-          </button>
+      {/* Tabs: business tools + no-code Site Editor */}
+      <div className="flex flex-col gap-3">
+        {[
+          { title: "Business", tabs: BUSINESS_TABS },
+          { title: "Site Editor — change your site with no code", tabs: SITE_EDITOR_TABS },
+        ].map((group) => (
+          <div key={group.title} className="flex flex-col gap-1.5">
+            <span className="font-label text-label-sm uppercase tracking-wide text-on-surface-variant">
+              {group.title}
+            </span>
+            <div
+              role="tablist"
+              aria-label={group.title}
+              className="self-start max-w-full inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant"
+            >
+              {group.tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded font-label text-label-lg transition-colors cursor-pointer ${
+                    activeTab === tab.id
+                      ? "bg-primary text-on-primary"
+                      : "text-on-surface-variant hover:text-primary hover:bg-surface-container-low"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    {tab.icon}
+                  </span>
+                  {tab.label}
+                  {tab.id === "messages" && unreadMessages ? (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-tertiary text-on-tertiary font-label text-label-sm tabular-nums leading-5 text-center">
+                      {unreadMessages}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
+
+      {/* Site Editor (kept mounted so unpublished changes survive tab switches) */}
+      {studioOpened && (
+        <div hidden={!isStudioTab}>
+          <SiteStudio panel={(isStudioTab ? activeTab : "branding") as StudioPanel} />
+        </div>
+      )}
+
+      {activeTab === "media" && (
+        <Card
+          title="Photos & Files"
+          icon="photo_library"
+          description="Upload logos and photos once, then pick them anywhere in the Site Editor."
+        >
+          <MediaLibrary />
+        </Card>
+      )}
+
+      {activeTab === "messages" && <MessagesPanel onUnreadChange={setUnreadMessages} />}
 
       {/* Tab 1: Orders & Analytics */}
       {activeTab === "analytics" && (

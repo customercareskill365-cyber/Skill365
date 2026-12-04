@@ -1,4 +1,4 @@
-const CACHE_NAME = "skill365-pwa-v6";
+const CACHE_NAME = "skill365-pwa-v7";
 const OFFLINE_CACHE = "skill365-offline-content-v2";
 const PRECACHE_URLS = [
   "/",
@@ -90,6 +90,24 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Uploaded pictures (logos, photos) never change once uploaded: cache first.
+  if (url.pathname.startsWith("/api/media/")) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+            }
+            return res;
+          })
+      )
     );
     return;
   }
