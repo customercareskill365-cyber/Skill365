@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ensureDatabase } from "@/lib/db-setup";
 
 export const dynamic = "force-dynamic";
 
 /** Marker for the code version, so you can tell what the host is running. */
-const BUILD_MARKER = "site-editor-v3";
+const BUILD_MARKER = "site-editor-v4";
 
 /**
  * Public status check: open /api/health in a browser.
@@ -19,6 +20,8 @@ export async function GET() {
     authSecretSet: Boolean(process.env.AUTH_SECRET),
     workingFolder: process.cwd().split("/").slice(-2).join("/"),
   };
+  // Also (re)tries the database setup, and shows its result.
+  report.setup = await ensureDatabase();
   try {
     report.users = await prisma.user.count();
     report.courses = await prisma.course.count();
