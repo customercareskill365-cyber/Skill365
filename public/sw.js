@@ -1,4 +1,4 @@
-const CACHE_NAME = "skill365-pwa-v4";
+const CACHE_NAME = "skill365-pwa-v5";
 const OFFLINE_CACHE = "skill365-offline-content-v2";
 const PRECACHE_URLS = [
   "/",
@@ -19,6 +19,12 @@ const PRECACHE_URLS = [
   "/mascot/laugh.png",
   "/mascot/walk-fast.png",
   "/mascot/jump.png",
+  "/mascot/anim/run.png",
+  "/mascot/anim/roll.png",
+  "/mascot/anim/backflip.png",
+  "/mascot/anim/laugh.png",
+  "/mascot/anim/walk-fast.png",
+  "/mascot/anim/jump.png",
 ];
 
 self.addEventListener("install", (event) => {
