@@ -24,8 +24,7 @@ export function SiteHeader() {
       ? "Trainer Portal"
       : "Dashboard";
 
-  const isAuthPage = pathname === "/signin";
-  if (isAuthPage) return null;
+  if (pathname === "/signin" || pathname.startsWith("/preview/")) return null;
 
   return (
     <header className="no-print sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
@@ -64,8 +63,12 @@ export function SiteHeader() {
             Live Webinars
           </Link>
           <Link
-            href="/#contact"
-            className="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change"
+            href="/contact"
+            className={`font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+              pathname === "/contact"
+                ? "text-primary"
+                : "text-on-surface-variant hover:text-primary"
+            }`}
           >
             Contact
           </Link>

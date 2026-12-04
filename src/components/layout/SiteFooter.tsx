@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname === "/signin") return null;
+  if (pathname === "/signin" || pathname.startsWith("/preview/")) return null;
 
   return (
     <footer
@@ -54,6 +54,14 @@ export function SiteFooter() {
                   className="font-body text-body-md text-[#CAD3FF] hover:text-white transition-colors duration-state-change ease-state-change"
                 >
                   Live Webinars
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="font-body text-body-md text-[#CAD3FF] hover:text-white transition-colors duration-state-change ease-state-change"
+                >
+                  Contact Us
                 </Link>
               </li>
               <li>

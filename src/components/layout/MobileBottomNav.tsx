@@ -9,7 +9,7 @@ export function MobileBottomNav() {
   const pathname = usePathname();
   const { user, cart, setCartOpen } = useApp();
 
-  if (pathname === "/signin") return null;
+  if (pathname === "/signin" || pathname.startsWith("/preview/")) return null;
 
   const workspaceHref =
     user?.role === "ADMIN"
