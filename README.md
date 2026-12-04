@@ -55,6 +55,15 @@ All seeded accounts share the password **`Skill365!2026`**:
 | Trainer | Elena Vance | `trainer@skill365.edu` | `/trainer` |
 | Admin | Alex Rivera | `admin@skill365.edu` | `/admin` |
 
+### Deploying to a host (e.g. Hostinger, Render, Railway)
+
+- **Build command:** `npm run build` · **Start command:** `npm start` · **Output directory:** `.next`
+- Environment variables:
+  - `DATABASE_URL` = `file:./prod.db` (SQLite file inside `prisma/`)
+  - `AUTH_SECRET` = a long random string (e.g. from `openssl rand -base64 32`)
+  - `NEXT_PUBLIC_APP_URL` = your site address, e.g. `https://yourdomain.com`
+- `npm start` creates/updates the database tables automatically and loads the demo accounts **only when the database is empty**, so restarts and redeploys keep your data.
+
 ### Switching to PostgreSQL
 
 Update `provider = "postgresql"` in `prisma/schema.prisma`, set `DATABASE_URL` in `.env`, and run `npm run setup`.
