@@ -62,7 +62,7 @@ All seeded accounts share the password **`Skill365!2026`**:
   - `DATABASE_URL` = `file:./prod.db` (SQLite file inside `prisma/`)
   - `AUTH_SECRET` = a long random string (e.g. from `openssl rand -base64 32`)
   - `NEXT_PUBLIC_APP_URL` = your site address, e.g. `https://yourdomain.com`
-- `npm start` creates/updates the database tables automatically and loads the demo accounts **only when the database is empty**, so restarts and redeploys keep your data.
+- On every server start (however the host launches it) the app creates/updates the database tables automatically and loads the demo accounts **only when the database is empty**, so restarts and redeploys keep your data.
 
 ### Switching to PostgreSQL
 
