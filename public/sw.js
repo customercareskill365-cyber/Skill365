@@ -1,4 +1,4 @@
-const CACHE_NAME = "skill365-pwa-v2";
+const CACHE_NAME = "skill365-pwa-v4";
 const OFFLINE_CACHE = "skill365-offline-content-v2";
 const PRECACHE_URLS = [
   "/",
@@ -12,6 +12,13 @@ const PRECACHE_URLS = [
   "/images/course-growth-sql.png",
   "/images/product-notion-os.png",
   "/images/bundle-ai-builder.png",
+  "/mascot/walk.png",
+  "/mascot/run.png",
+  "/mascot/roll.png",
+  "/mascot/backflip.png",
+  "/mascot/laugh.png",
+  "/mascot/walk-fast.png",
+  "/mascot/jump.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -107,7 +114,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((res) => {
-        if (res.ok && (url.pathname.startsWith("/_next/static") || url.pathname.startsWith("/images") || url.pathname.startsWith("/icons"))) {
+        if (res.ok && (url.pathname.startsWith("/_next/static") || url.pathname.startsWith("/images") || url.pathname.startsWith("/icons") || url.pathname.startsWith("/mascot"))) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(request, copy));
         }

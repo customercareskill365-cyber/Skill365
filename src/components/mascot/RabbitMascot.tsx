@@ -71,7 +71,7 @@ export function RabbitMascot() {
         onClick={handleClick}
         aria-label="Skill 365 Rabbit Mascot — click for a reaction"
         title="Click me for a trick!"
-        className="relative inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer select-none"
+        className="relative inline-flex items-center justify-center w-12 h-14 sm:w-14 sm:h-16 -my-1 rounded-full hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer select-none"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -83,7 +83,7 @@ export function RabbitMascot() {
               : "Skill 365 Rabbit Mascot"
           }
           draggable={false}
-          className={`w-10 h-10 object-contain drop-shadow-sm pointer-events-none ${currentAnimClass}`}
+          className={`w-12 h-14 sm:w-14 sm:h-16 object-contain drop-shadow-md pointer-events-none ${currentAnimClass}`}
         />
       </button>
 

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { RabbitMascot } from "@/components/mascot/RabbitMascot";
 import { useRouter } from "next/navigation";
 import { UserRole } from "@prisma/client";
 import { useApp } from "@/components/providers/AppProviders";
@@ -181,6 +182,9 @@ export default function SignInPage() {
             </span>
             <span className="font-headline text-headline-sm text-on-surface">Skill 365</span>
           </Link>
+          <div className="mr-auto -ml-2">
+            <RabbitMascot />
+          </div>
 
           <div className="flex items-center gap-3">
             <button
