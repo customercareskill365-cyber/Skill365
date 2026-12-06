@@ -24,8 +24,20 @@ export function getGoogleConfig(): { clientId: string; clientSecret: string } | 
 }
 
 export function getAppBaseUrl(req: NextRequest): string {
+  // Use NEXT_PUBLIC_APP_URL only when it is a real web address.
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
-  return configured || req.nextUrl.origin;
+  if (configured && /^https?:\/\/[^/\s]+$/i.test(configured)) return configured;
+
+  // Otherwise use the address the visitor actually used (the host sits behind a proxy).
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "")
+    .split(",")[0]
+    .trim();
+  if (host) {
+    const proto = (req.headers.get("x-forwarded-proto") || "").split(",")[0].trim();
+    const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+    return `${proto || (isLocal ? "http" : "https")}://${host}`;
+  }
+  return req.nextUrl.origin;
 }
 
 export function getGoogleRedirectUri(req: NextRequest): string {
