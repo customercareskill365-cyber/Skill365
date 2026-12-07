@@ -6,7 +6,6 @@ import { RabbitMascot } from "@/components/mascot/RabbitMascot";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { useRouter } from "next/navigation";
-import { UserRole } from "@prisma/client";
 import { useApp } from "@/components/providers/AppProviders";
 
 type RoleTab = "LEARNER" | "TRAINER" | "ADMIN";
@@ -26,7 +25,7 @@ const ROLE_CONFIG: Record<
     icon: "person",
     subtitle: "Access your enrolled courses, digital downloads, and live webinar seats.",
     placeholder: "you@example.com",
-    cta: "Sign In as Learner",
+    cta: "Sign In",
   },
   TRAINER: {
     label: "Trainer",
@@ -49,7 +48,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_cancelled: "Google sign-in was cancelled. Please try again.",
   google_expired: "Your Google sign-in took too long. Please try again.",
   google_failed: "We couldn't sign you in with Google. Please try again.",
-  account_suspended: "This account is currently suspended. Contact hello@skill365.edu.",
+  account_suspended: "This account is currently suspended. Please contact us through the Contact page.",
   signup_closed: "New account sign-ups are currently closed. Please contact us for access.",
 };
 
@@ -70,7 +69,7 @@ export default function SignInPage() {
   const { branding, customer } = useSiteSettings();
   const siteName = branding.siteName;
 
-  const [role, setRole] = useState<RoleTab>("LEARNER");
+  const role: RoleTab = "LEARNER";
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -94,16 +93,6 @@ export default function SignInPage() {
     const code = new URLSearchParams(window.location.search).get("error");
     if (code && GOOGLE_ERRORS[code]) setError(GOOGLE_ERRORS[code]);
   }, []);
-
-  function handleRoleChange(nextRole: RoleTab) {
-    setRole(nextRole);
-    setError(null);
-    setFeedback(null);
-    if (nextRole !== "LEARNER" && mode === "signup") {
-      setMode("signin");
-    }
-  }
-
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -141,7 +130,6 @@ export default function SignInPage() {
           email: email.trim(),
           password,
           rememberMe,
-          expectedRole: role as UserRole,
         }),
       });
       const data = (await res.json()) as { redirectTo?: string; error?: string };
@@ -151,8 +139,8 @@ export default function SignInPage() {
       }
 
       await refreshUser();
-      setFeedback(`Signed in as ${cfg.label}! Opening your workspace...`);
-      showToast(`Signed in as ${cfg.label}`);
+      setFeedback("Signed in! Opening your workspace...");
+      showToast("Signed in");
       router.push(data.redirectTo || "/dashboard");
     } catch {
       setError("Network error while signing in");
@@ -238,37 +226,6 @@ export default function SignInPage() {
                   ? `Join ${siteName} to track course progress, downloads, and webinar seats.`
                   : cfg.subtitle}
               </p>
-            </div>
-
-            {/* Role Switcher Tabs */}
-            <div
-              role="tablist"
-              aria-label="Account role"
-              className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-surface-container-low border border-outline-variant"
-            >
-              {(["LEARNER", "TRAINER", "ADMIN"] as RoleTab[]).map((tabRole) => {
-                const active = role === tabRole;
-                const item = ROLE_CONFIG[tabRole];
-                return (
-                  <button
-                    key={tabRole}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    onClick={() => handleRoleChange(tabRole)}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded transition-colors duration-state-change ease-state-change cursor-pointer ${
-                      active
-                        ? "bg-primary text-on-primary"
-                        : "text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest"
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    <span className="font-label text-label-md">{item.label}</span>
-                  </button>
-                );
-              })}
             </div>
 
             {error && (
@@ -530,7 +487,14 @@ export default function SignInPage() {
           {branding.copyright}
         </span>
         <span className="font-body text-body-sm text-on-surface-variant">
-          Need help? hello@skill365.edu
+          Need help?{" "}
+          {branding.contactEmail ? (
+            branding.contactEmail
+          ) : (
+            <Link href="/contact" className="text-primary hover:underline">
+              Contact us
+            </Link>
+          )}
         </span>
       </footer>
     </div>

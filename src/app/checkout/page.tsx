@@ -15,9 +15,6 @@ export default function UnifiedCheckoutPage() {
   const { user, cart, removeFromCart, clearCart, refreshUser, showToast } = useApp();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [cardNumber, setCardNumber] = useState("4242 •••• •••• 4242");
-  const [expiry, setExpiry] = useState("12 / 28");
-  const [cvc, setCvc] = useState("424");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderResult, setOrderResult] = useState<{
@@ -128,7 +125,6 @@ export default function UnifiedCheckoutPage() {
           })),
           customerName: name.trim(),
           customerEmail: email.trim(),
-          cardLast4: cardNumber.replace(/\D/g, "").slice(-4) || "4242",
         }),
       });
       const data = (await res.json()) as {
@@ -137,7 +133,7 @@ export default function UnifiedCheckoutPage() {
         order?: { orderNumber: string; totalCents: number; items: unknown[] };
       };
       if (!res.ok || !data.order) {
-        setError(data.error || "Unable to complete prototype checkout");
+        setError(data.error || "Unable to complete checkout");
         return;
       }
 
@@ -150,7 +146,7 @@ export default function UnifiedCheckoutPage() {
       await refreshUser();
       showToast("Order confirmed! Items unlocked in your workspace.");
     } catch {
-      setError("Network error completing prototype checkout");
+      setError("Network error. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -171,7 +167,7 @@ export default function UnifiedCheckoutPage() {
       </div>
 
       <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-on-surface mb-8">
-        Prototype Checkout
+        Checkout
       </h1>
 
       {orderResult ? (
@@ -192,7 +188,7 @@ export default function UnifiedCheckoutPage() {
             </div>
           </div>
           <p className="font-body text-body-lg text-on-surface-variant">
-            All {orderResult.itemsCount} item(s) have been unlocked for your Skill 365 learning workspace (no live payment was charged in prototype mode).
+            All {orderResult.itemsCount} item(s) have been unlocked for your Skill 365 learning workspace.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
@@ -369,42 +365,13 @@ export default function UnifiedCheckoutPage() {
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="uc-card" className="font-label text-label-md text-on-surface">
-                    Card Details (Prototype)
-                  </label>
-                  <span className="font-mono text-[11px] text-on-surface-variant">
-                    No live charge
-                  </span>
-                </div>
-                <input
-                  id="uc-card"
-                  type="text"
-                  required
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value)}
-                  className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-md focus:border-primary focus:ring-primary"
-                />
-                <div className="grid grid-cols-2 gap-3 mt-1">
-                  <input
-                    type="text"
-                    required
-                    value={expiry}
-                    onChange={(e) => setExpiry(e.target.value)}
-                    aria-label="Expiration"
-                    className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-md focus:border-primary focus:ring-primary"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={cvc}
-                    onChange={(e) => setCvc(e.target.value)}
-                    aria-label="CVC"
-                    className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-md focus:border-primary focus:ring-primary"
-                  />
-                </div>
-              </div>
+              <p
+                role="note"
+                className="p-3 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface-variant"
+              >
+                Online payments are coming soon. Free items can be claimed now; paid items will open
+                for purchase once secure payments are switched on.
+              </p>
 
               {hasDuplicateOwned && (
                 <p

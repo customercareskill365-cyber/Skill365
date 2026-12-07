@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { getSessionUser, requireUser } from "@/lib/auth";
 import { safeJsonParse } from "@/lib/format";
 
 export async function GET(
@@ -19,12 +19,34 @@ export async function GET(
     if (!lesson) {
       return NextResponse.json({ error: "Lesson resource not found" }, { status: 404 });
     }
+    if (!lesson.isFree) {
+      const user = await getSessionUser();
+      if (!user) {
+        return NextResponse.json({ error: "Please sign in to download this resource." }, { status: 401 });
+      }
+      const course = lesson.module.course;
+      const canAccess =
+        user.role === "ADMIN" ||
+        user.id === course.instructorId ||
+        Boolean(
+          await prisma.enrollment.findUnique({
+            where: { userId_courseId: { userId: user.id, courseId: course.id } },
+            select: { id: true },
+          })
+        );
+      if (!canAccess) {
+        return NextResponse.json(
+          { error: "Enroll in this course to download its resources." },
+          { status: 403 }
+        );
+      }
+    }
     const md = `# ${lesson.title}\nCourse: ${lesson.module.course.title}\nModule: ${lesson.module.title}\nDuration: ${lesson.duration}\n\n## Key Takeaways\n${(lesson.takeaways || "")
       .split("\n")
       .map((t) => `- ${t}`)
       .join("\n")}\n\n## Lesson Notes & Worksheet\n${lesson.contentMd}\n`;
 
-    const filename = lesson.resourceName || `${slug}-resource.md`;
+    const filename = (lesson.resourceName || `${slug}-resource.md`).replace(/["\\\r\n]/g, "");
     return new NextResponse(md, {
       status: 200,
       headers: {

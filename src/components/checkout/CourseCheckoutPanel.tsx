@@ -26,9 +26,6 @@ export function CourseCheckoutPanel({
   const [addonChecked, setAddonChecked] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [cardNumber, setCardNumber] = useState("4242 •••• •••• 4242");
-  const [expiry, setExpiry] = useState("12 / 28");
-  const [cvc, setCvc] = useState("424");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -58,12 +55,11 @@ export function CourseCheckoutPanel({
           addonPack: addonChecked,
           customerName: name.trim(),
           customerEmail: email.trim(),
-          cardLast4: cardNumber.replace(/\D/g, "").slice(-4) || "4242",
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setError(data.error || "Unable to complete prototype enrollment");
+        setError(data.error || "Unable to complete enrollment");
         return;
       }
       await refreshUser();
@@ -218,48 +214,13 @@ export function CourseCheckoutPanel({
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="checkout-card"
-                    className="font-label text-label-md text-on-surface"
-                  >
-                    Card Details (Prototype Mode)
-                  </label>
-                  <span className="font-mono text-[11px] text-on-surface-variant">
-                    No live charge
-                  </span>
-                </div>
-                <input
-                  id="checkout-card"
-                  type="text"
-                  required
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value)}
-                  placeholder="4242 •••• •••• 4242"
-                  className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-md focus:border-primary focus:ring-primary"
-                />
-                <div className="grid grid-cols-2 gap-3 mt-1">
-                  <input
-                    type="text"
-                    required
-                    value={expiry}
-                    onChange={(e) => setExpiry(e.target.value)}
-                    placeholder="MM / YY"
-                    aria-label="Card expiration date"
-                    className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-md focus:border-primary focus:ring-primary"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={cvc}
-                    onChange={(e) => setCvc(e.target.value)}
-                    placeholder="CVC"
-                    aria-label="Card CVC"
-                    className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-md focus:border-primary focus:ring-primary"
-                  />
-                </div>
-              </div>
+              <p
+                role="note"
+                className="p-3 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface-variant"
+              >
+                Online payments are coming soon. Free items can be claimed now; paid items will open
+                for purchase once secure payments are switched on.
+              </p>
 
               <button
                 type="submit"
@@ -350,7 +311,7 @@ export function CourseCheckoutPanel({
               https
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              Prototype ready
+              Secure checkout
             </span>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { catalogMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -7,6 +9,15 @@ import { ProductLicenseCard } from "@/components/products/ProductLicenseCard";
 import { SamplePromptCard } from "@/components/products/SamplePromptCard";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return catalogMetadata("product", slug);
+}
 
 export default async function PromptLibraryDetailPage({
   params,

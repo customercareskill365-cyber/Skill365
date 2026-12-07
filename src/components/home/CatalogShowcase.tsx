@@ -254,12 +254,29 @@ export function CatalogShowcase({
                   href={user ? "/dashboard" : "/signin"}
                   className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline underline-offset-4"
                 >
-                  <span>{user ? "Open my learning workspace" : "Sign in to access courses"}</span>
+                  <span>{user ? "Open my learning workspace" : "Sign in to your account"}</span>
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                     arrow_forward
                   </span>
                 </Link>
               </div>
+
+              {courses.length === 0 && (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-lg border border-dashed border-outline-variant bg-surface-container-lowest">
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">
+                      schedule
+                    </span>
+                    <p className="font-body text-body-md text-on-surface-variant">New courses are coming soon.</p>
+                  </div>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline underline-offset-4 shrink-0"
+                  >
+                    Get notified
+                  </Link>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                 {courses.map((course) => (
@@ -500,6 +517,23 @@ export function CatalogShowcase({
                   </p>
                 </div>
               </div>
+
+              {webinars.length === 0 && (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-lg border border-dashed border-outline-variant bg-surface-container-lowest">
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">
+                      event_upcoming
+                    </span>
+                    <p className="font-body text-body-md text-on-surface-variant">No live webinars are scheduled right now. New sessions are coming soon.</p>
+                  </div>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline underline-offset-4 shrink-0"
+                  >
+                    Get notified
+                  </Link>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                 {webinars.map((webinar) => {

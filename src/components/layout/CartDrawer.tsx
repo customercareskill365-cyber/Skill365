@@ -127,7 +127,7 @@ export function CartDrawer() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   lock
                 </span>
-                Proceed to Prototype Checkout
+                Proceed to Checkout
               </Link>
               <button
                 type="button"

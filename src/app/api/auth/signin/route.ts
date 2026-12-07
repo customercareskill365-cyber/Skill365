@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { blockedMinutes, clearFailures, recordFailure } from "@/lib/rate-limit";
 import {
   getRoleDashboardPath,
   setSessionCookie,
@@ -28,21 +29,32 @@ export async function POST(req: NextRequest) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
+    const limitKey = `signin:${email}`;
+    const waitMinutes = blockedMinutes(limitKey);
+    if (waitMinutes > 0) {
+      return NextResponse.json(
+        { error: `Too many wrong attempts. Please try again in ${waitMinutes} minute${waitMinutes === 1 ? "" : "s"}.` },
+        { status: 429 }
+      );
+    }
+
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user) {
+      recordFailure(limitKey);
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 
     if (!user.isActive) {
       return NextResponse.json(
-        { error: "This account is currently suspended. Contact hello@skill365.edu." },
+        { error: "This account is currently suspended. Please contact us through the Contact page." },
         { status: 403 }
       );
     }
 
     const valid = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!valid) {
+      recordFailure(limitKey);
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 
@@ -59,6 +71,8 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
+
+    clearFailures(limitKey);
 
     const token = await signSessionToken(
       { sub: user.id, email: user.email, role: user.role },
