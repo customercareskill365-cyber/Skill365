@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+import { BuyerDetailsFields, useBuyerDetails } from "@/components/checkout/BuyerDetailsFields";
 
 interface CourseCheckoutPanelProps {
   course: {
@@ -24,25 +25,22 @@ export function CourseCheckoutPanel({
 }: CourseCheckoutPanelProps) {
   const { user, refreshUser, addToCart, showToast } = useApp();
   const [addonChecked, setAddonChecked] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const buyer = useBuyerDetails(user);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [enrolledNow, setEnrolledNow] = useState(alreadyEnrolled);
-
-  useEffect(() => {
-    if (user) {
-      setName((prev) => prev || user.name);
-      setEmail((prev) => prev || user.email);
-    }
-  }, [user]);
 
   const addonCents = addonChecked ? 3900 : 0;
   const totalCents = course.priceCents + addonCents;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const problem = buyer.validate();
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError(null);
     setSubmitting(true);
 
@@ -53,8 +51,8 @@ export function CourseCheckoutPanel({
         body: JSON.stringify({
           items: [{ itemType: "COURSE", slug: course.slug }],
           addonPack: addonChecked,
-          customerName: name.trim(),
-          customerEmail: email.trim(),
+          customerName: buyer.values.fullName.trim(),
+          buyer: buyer.toPayload(),
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
@@ -178,41 +176,13 @@ export function CourseCheckoutPanel({
             )}
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="checkout-name"
-                  className="font-label text-label-md text-on-surface"
-                >
-                  Full Name
-                </label>
-                <input
-                  id="checkout-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jordan Taylor"
-                  className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="checkout-email"
-                  className="font-label text-label-md text-on-surface"
-                >
-                  Email for Course Access
-                </label>
-                <input
-                  id="checkout-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="jordan@company.com"
-                  className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
-                />
-              </div>
+              <BuyerDetailsFields
+                idPrefix="checkout"
+                user={user}
+                values={buyer.values}
+                onChange={buyer.setValues}
+                hasSaved={buyer.hasSaved}
+              />
 
               <p
                 role="note"
@@ -224,7 +194,7 @@ export function CourseCheckoutPanel({
 
               <button
                 type="submit"
-                disabled={submitting || confirmed}
+                disabled={submitting || confirmed || !user}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -271,7 +241,7 @@ export function CourseCheckoutPanel({
                   <div className="flex flex-col gap-0.5">
                     <span className="font-title text-title-md">Enrollment Confirmed</span>
                     <span className="font-body text-body-sm text-on-surface-variant">
-                      Course access{addonChecked ? " and your Prompt & Template Pack" : ""} have been unlocked for {email}.
+                      Course access{addonChecked ? " and your Prompt & Template Pack" : ""} have been unlocked for {user?.email}.
                     </span>
                   </div>
                 </div>
