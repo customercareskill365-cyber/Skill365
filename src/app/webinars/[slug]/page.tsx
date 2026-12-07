@@ -1,9 +1,20 @@
+import type { Metadata } from "next";
+import { catalogMetadata } from "@/lib/page-metadata";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { WebinarRoomClient } from "@/components/webinars/WebinarRoomClient";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return catalogMetadata("webinar", slug);
+}
 
 export default async function WebinarRoomPage({
   params,

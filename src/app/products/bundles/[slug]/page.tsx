@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { catalogMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +8,15 @@ import { formatPrice, safeJsonParse } from "@/lib/format";
 import { BundleCheckoutCard } from "@/components/products/BundleCheckoutCard";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return catalogMetadata("product", slug);
+}
 
 export default async function BundleDetailPage({
   params,
@@ -51,9 +62,14 @@ export default async function BundleDetailPage({
     })),
   ];
 
-  const totalValueCents =
-    product.compareAtCents ||
-    itemized.reduce((acc, item) => acc + item.priceCents, 0);
+  // Work out the value from the items that are really in the bundle, so the
+  // "total value" and savings stay true if an item is removed or deleted.
+  const totalValueCents = itemized.reduce((acc, item) => acc + item.priceCents, 0);
+  const savingsCents = totalValueCents - product.priceCents;
+  const savingsBadge =
+    savingsCents > 0
+      ? `You save ${formatPrice(savingsCents)} (${Math.round((savingsCents / totalValueCents) * 100)}% off)`
+      : null;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 w-full">
@@ -147,8 +163,8 @@ export default async function BundleDetailPage({
             title: product.title,
             subtitle: product.subtitle,
             priceCents: product.priceCents,
-            compareAtCents: product.compareAtCents,
-            savingsBadge: product.savingsBadge,
+            compareAtCents: savingsCents > 0 ? totalValueCents : null,
+            savingsBadge,
             imageUrl: product.imageUrl,
           }}
           highlights={highlights}

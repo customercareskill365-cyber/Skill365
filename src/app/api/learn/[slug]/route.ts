@@ -57,9 +57,25 @@ export async function GET(
     completedLessonIds = progress.map((p) => p.lessonId);
   }
 
+  const enrolled =
+    Boolean(enrollment) || user?.role === "ADMIN" || user?.id === course.instructorId;
+
+  // Locked lessons send no video link or notes, only their titles.
+  const visibleCourse = {
+    ...course,
+    modules: course.modules.map((m) => ({
+      ...m,
+      lessons: m.lessons.map((l) =>
+        enrolled || l.isFree
+          ? l
+          : { ...l, videoUrl: null, contentMd: "", takeaways: null, resourceName: null }
+      ),
+    })),
+  };
+
   return NextResponse.json({
-    course,
-    enrolled: Boolean(enrollment) || user?.role === "ADMIN" || user?.id === course.instructorId,
+    course: visibleCourse,
+    enrolled,
     enrollment,
     completedLessonIds,
   });

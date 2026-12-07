@@ -79,10 +79,11 @@ export default async function LearnCoursePage({
         id: l.id,
         title: l.title,
         duration: l.duration,
-        videoUrl: l.videoUrl,
-        contentMd: l.contentMd,
-        takeaways: l.takeaways,
-        resourceName: l.resourceName,
+        // Locked lessons send no video link or notes to the browser.
+        videoUrl: enrolled || l.isFree ? l.videoUrl : null,
+        contentMd: enrolled || l.isFree ? l.contentMd : "",
+        takeaways: enrolled || l.isFree ? l.takeaways : null,
+        resourceName: enrolled || l.isFree ? l.resourceName : null,
         isFree: l.isFree,
         sortOrder: l.sortOrder,
         questions: l.questions.map((q) => ({

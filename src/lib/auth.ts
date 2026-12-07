@@ -8,8 +8,12 @@ import { prisma } from "./prisma";
 export const SESSION_COOKIE_NAME = "skill365_session";
 
 function getJwtSecret(): Uint8Array {
-  const secret = process.env.AUTH_SECRET || "skill365-prototype-secret-change-in-production-2026";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    // Never fall back to a known secret on the live site: anyone could forge a login.
+    throw new Error("AUTH_SECRET is not set. Add it to the server's environment variables.");
+  }
+  return new TextEncoder().encode(secret || "skill365-local-dev-only-secret");
 }
 
 export interface SessionUser {

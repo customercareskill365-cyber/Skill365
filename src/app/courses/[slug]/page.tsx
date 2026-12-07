@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { catalogMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +8,15 @@ import { safeJsonParse } from "@/lib/format";
 import { CourseCheckoutPanel } from "@/components/checkout/CourseCheckoutPanel";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return catalogMetadata("course", slug);
+}
 
 export default async function CourseDetailPage({
   params,

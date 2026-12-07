@@ -117,7 +117,7 @@ export function BundleCheckoutCard({
 
         <div className="pt-4 border-t border-outline-variant flex items-center justify-between text-body-sm text-on-surface-variant">
           <span>30-day money-back guarantee</span>
-          <span>Prototype ready</span>
+          <span>Secure checkout</span>
         </div>
       </div>
     </aside>

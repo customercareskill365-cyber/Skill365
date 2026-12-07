@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { ItemType, ProductKind, UserRole } from "@prisma/client";
+import { ItemType, ProductKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import {
-  getSessionUser,
-  hashPassword,
-  setSessionCookie,
-  signSessionToken,
-} from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { safeJsonParse } from "@/lib/format";
 
 const checkoutSchema = z.object({
@@ -22,7 +17,7 @@ const checkoutSchema = z.object({
     .min(1, "Your checkout cart is empty"),
   addonPack: z.boolean().optional().default(false),
   customerName: z.string().trim().min(2, "Full name is required"),
-  customerEmail: z.string().trim().email("Valid email address is required"),
+  customerEmail: z.string().optional(),
   cardLast4: z.string().optional().default("4242"),
 });
 
@@ -37,43 +32,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { items, addonPack, customerName, customerEmail, cardLast4 } = parsed.data;
-    const normalizedEmail = customerEmail.toLowerCase();
+    const { items, addonPack, customerName, cardLast4 } = parsed.data;
 
-    // Resolve user: use logged-in user if present, otherwise find or create learner account for prototype checkout
-    let sessionUser = await getSessionUser();
-    let userId = sessionUser?.id;
-
-    if (!userId) {
-      let existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-      if (!existing) {
-        existing = await prisma.user.create({
-          data: {
-            email: normalizedEmail,
-            name: customerName,
-            passwordHash: await hashPassword("Skill365!2026"),
-            role: UserRole.LEARNER,
-            title: "Skill 365 Learner",
-          },
-        });
-      }
-      userId = existing.id;
-      const token = await signSessionToken(
-        { sub: existing.id, email: existing.email, role: existing.role },
-        true
+    // Checkout only works for a signed-in learner. It never signs anyone in:
+    // typing an email here must not give access to that account.
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { error: "Please sign in or create a free account first, then try again." },
+        { status: 401 }
       );
-      await setSessionCookie(token, true);
-      sessionUser = {
-        id: existing.id,
-        email: existing.email,
-        name: existing.name,
-        role: existing.role,
-        title: existing.title,
-        avatarUrl: existing.avatarUrl,
-        studyStreak: existing.studyStreak,
-        isActive: existing.isActive,
-      };
     }
+    const userId = sessionUser.id;
 
     // Resolve prices & validate items server-side
     const resolvedOrderItems: Array<{
@@ -163,6 +133,18 @@ export async function POST(req: NextRequest) {
     }
 
     const totalCents = resolvedOrderItems.reduce((acc, i) => acc + i.priceCents, 0);
+
+    // Online payments are not connected yet, so only free items can be claimed.
+    // Paid items stay locked until a real payment gateway confirms the payment.
+    if (totalCents > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Online payments are coming soon. Paid items can't be bought yet. Please check back shortly or contact us.",
+        },
+        { status: 402 }
+      );
+    }
     const cleanLast4 = cardLast4.replace(/\D/g, "").slice(-4) || "4242";
     const orderNumber = `S365-ORD-${Date.now().toString().slice(-8)}`;
 
@@ -171,7 +153,7 @@ export async function POST(req: NextRequest) {
         orderNumber,
         userId,
         customerName,
-        customerEmail: normalizedEmail,
+        customerEmail: sessionUser.email,
         totalCents,
         cardLast4: cleanLast4,
         status: "CONFIRMED",
