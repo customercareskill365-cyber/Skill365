@@ -463,9 +463,10 @@ export default function AdminPortalPage() {
       "Customer Name",
       "Customer Email",
       "Items",
+      "Item Prices",
       "Status",
       "Card Last 4",
-      "Total USD",
+      "Order Value",
     ];
 
     const rows = filteredOrders.map((order) => [
@@ -475,6 +476,9 @@ export default function AdminPortalPage() {
       order.customerEmail,
       order.items
         .map((i) => (i.licenseTier ? `${i.title} (${i.licenseTier})` : i.title))
+        .join("; "),
+      order.items
+        .map((i) => `${i.title}: ${(i.priceCents / 100).toFixed(2)}`)
         .join("; "),
       formatOrderStatus(order.status),
       order.cardLast4 || "4242",
@@ -832,7 +836,7 @@ export default function AdminPortalPage() {
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col gap-1 shadow-sm">
           <span className="font-body text-body-sm text-on-surface-variant">
-            Prototype Order Volume
+            Order Volume
           </span>
           <span className="font-headline text-headline-md text-primary tabular-nums">
             {formatPrice(data.metrics.totalRevenueCents, true)}
@@ -1143,7 +1147,7 @@ export default function AdminPortalPage() {
             <div className="px-6 py-4 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-headline text-headline-sm text-on-surface">
-                  Prototype Orders
+                  Orders
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant">
                   Showing {pluralize(filteredOrders.length, "order")} · Click an Order # to inspect itemized receipt
@@ -1188,9 +1192,9 @@ export default function AdminPortalPage() {
                     <th className="px-6 py-3">Order #</th>
                     <th className="px-6 py-3">Order Date</th>
                     <th className="px-6 py-3">Learner</th>
-                    <th className="px-6 py-3">Items</th>
+                    <th className="px-6 py-3">Items &amp; prices</th>
                     <th className="px-6 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Total</th>
+                    <th className="px-6 py-3 text-right">Order value</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant font-body text-body-md">
@@ -1227,7 +1231,19 @@ export default function AdminPortalPage() {
                           </p>
                         </td>
                         <td className="px-6 py-4 text-on-surface-variant text-body-sm">
-                          {order.items.map((i) => i.title).join(", ")}
+                          <ul className="flex flex-col gap-0.5">
+                            {order.items.map((i) => (
+                              <li key={i.id} className="flex justify-between gap-3">
+                                <span>
+                                  {i.title}
+                                  {i.licenseTier ? ` (${i.licenseTier})` : ""}
+                                </span>
+                                <span className="font-mono tabular-nums whitespace-nowrap text-on-surface">
+                                  {formatPrice(i.priceCents, true)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary border border-outline-variant font-label text-label-sm">
@@ -2448,7 +2464,7 @@ export default function AdminPortalPage() {
             <div className="px-6 py-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
               <div className="flex flex-col">
                 <span className="font-label text-label-sm text-primary uppercase">
-                  Prototype Order Receipt
+                  Order Receipt
                 </span>
                 <h3
                   id="order-receipt-title"
