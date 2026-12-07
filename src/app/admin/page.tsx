@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/format";
 import { SiteStudio, type StudioPanel } from "@/components/admin/studio/SiteStudio";
 import { MediaLibrary } from "@/components/admin/studio/MediaLibrary";
 import { MessagesPanel } from "@/components/admin/studio/MessagesPanel";
+import { ExportPanel } from "@/components/admin/ExportPanel";
 import { Card } from "@/components/admin/studio/fields";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 
@@ -946,6 +947,9 @@ export default function AdminPortalPage() {
       {/* Tab 1: Orders & Analytics */}
       {activeTab === "analytics" && (
         <div className="flex flex-col gap-6">
+          {/* Excel export */}
+          <ExportPanel />
+
           {/* Revenue & Enrollment Breakdown */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4">
