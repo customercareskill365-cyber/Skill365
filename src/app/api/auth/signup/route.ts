@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     });
 
     const token = await signSessionToken(
-      { sub: user.id, email: user.email, role: user.role },
+      { sub: user.id, email: user.email, role: user.role, passwordHash },
       true
     );
     await setSessionCookie(token, true);

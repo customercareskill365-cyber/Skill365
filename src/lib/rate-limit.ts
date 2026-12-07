@@ -43,3 +43,36 @@ export function recordFailure(key: string): void {
 export function clearFailures(key: string): void {
   failures.delete(key);
 }
+
+/**
+ * Counts one attempt for `key` and says whether it is over `max` attempts in
+ * `windowMs`. Used for things that send email, so nobody can flood an inbox.
+ */
+type Hits = { count: number; firstAt: number };
+const gh = globalThis as unknown as { __skill365Hits?: Map<string, Hits> };
+const hits = (gh.__skill365Hits ??= new Map<string, Hits>());
+
+export function overLimit(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  const entry = hits.get(key);
+  if (!entry || now - entry.firstAt > windowMs) {
+    hits.set(key, { count: 1, firstAt: now });
+  } else {
+    entry.count += 1;
+  }
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) {
+      if (now - v.firstAt > 60 * 60 * 1000) hits.delete(k);
+    }
+  }
+  return (hits.get(key)?.count ?? 0) > max;
+}
+
+/** The visitor's IP address as the host's proxy reports it. */
+export function clientIp(headers: Headers): string {
+  return (
+    headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    headers.get("x-real-ip")?.trim() ||
+    "unknown"
+  );
+}
