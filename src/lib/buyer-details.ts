@@ -95,11 +95,11 @@ export const buyerDetailsSchema = z.object({
     .min(2, "Please enter your city")
     .max(60, "City must be 60 characters or fewer"),
   state: z.enum(INDIAN_STATES, {
-    errorMap: () => ({ message: "Please choose your state" }),
+    error: "Please choose your state",
   }),
   background: z.enum(
     BUYER_BACKGROUNDS.map((b) => b.value) as [BuyerBackground, ...BuyerBackground[]],
-    { errorMap: () => ({ message: "Please tell us if you're a working professional, student or freelancer" }) }
+    { error: "Please tell us if you're a working professional, student or freelancer" }
   ),
   ageRange: z
     .union([z.enum(AGE_RANGES), z.literal(""), z.null()])

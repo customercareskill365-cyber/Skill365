@@ -92,7 +92,7 @@ export const sectionSchema = z.object({
   id: z.string().min(1).max(60),
   type: z.enum(SECTION_TYPES),
   visible: z.boolean().default(true),
-  data: z.record(z.unknown()).default({}),
+  data: z.record(z.string(), z.unknown()).default({}),
 });
 export type PageSection = z.infer<typeof sectionSchema>;
 
