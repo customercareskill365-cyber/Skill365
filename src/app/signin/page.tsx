@@ -19,32 +19,28 @@ const ROLE_CONFIG: Record<
     subtitle: string;
     placeholder: string;
     cta: string;
-    demoEmail: string;
   }
 > = {
   LEARNER: {
     label: "Learner",
     icon: "person",
     subtitle: "Access your enrolled courses, digital downloads, and live webinar seats.",
-    placeholder: "learner@skill365.edu",
+    placeholder: "you@example.com",
     cta: "Sign In as Learner",
-    demoEmail: "learner@skill365.edu",
   },
   TRAINER: {
     label: "Trainer",
     icon: "co_present",
     subtitle: "Manage your course modules, live webinars, and student Q&A.",
-    placeholder: "trainer@skill365.edu",
+    placeholder: "you@example.com",
     cta: "Sign In as Trainer",
-    demoEmail: "trainer@skill365.edu",
   },
   ADMIN: {
     label: "Admin",
     icon: "admin_panel_settings",
     subtitle: "Configure catalog pricing, user permissions, and platform analytics.",
-    placeholder: "admin@skill365.edu",
+    placeholder: "you@example.com",
     cta: "Sign In as Admin",
-    demoEmail: "admin@skill365.edu",
   },
 };
 
@@ -108,13 +104,6 @@ export default function SignInPage() {
     }
   }
 
-  function fillDemo(targetRole: RoleTab) {
-    setRole(targetRole);
-    setMode("signin");
-    setEmail(ROLE_CONFIG[targetRole].demoEmail);
-    setPassword("Skill365!2026");
-    setError(null);
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -471,32 +460,6 @@ export default function SignInPage() {
             )}
           </div>
 
-          {/* Quick Prototype Demo Credentials Helper */}
-          <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-label-md text-on-surface flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
-                  key
-                </span>
-                Prototype Demo Credentials
-              </span>
-              <span className="font-mono text-[11px] text-on-surface-variant">
-                Pass: Skill365!2026
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {(["LEARNER", "TRAINER", "ADMIN"] as RoleTab[]).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => fillDemo(r)}
-                  className="py-1.5 px-2 rounded bg-surface-container-lowest border border-outline-variant hover:border-primary font-label text-label-sm text-primary cursor-pointer"
-                >
-                  Fill {ROLE_CONFIG[r].label}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -531,7 +494,7 @@ export default function SignInPage() {
                 required
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
-                placeholder="learner@skill365.edu"
+                placeholder="you@example.com"
                 className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
               />
               {forgotError && (

@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       message: user
-        ? `Prototype reset notice: A password reset link for ${email} has been queued. For instant prototype access, use the demo credentials panel on Sign In.`
+        ? `Prototype reset notice: A password reset link for ${email} has been queued.`
         : `If an account exists for ${email}, a password reset instruction has been sent.`,
     });
   } catch {
