@@ -54,6 +54,7 @@ model User {
   questionsAsked       Question[]            @relation("QuestionAuthor")
   questionsAnswered    Question[]            @relation("QuestionResponder")
   passwordResetTokens  PasswordResetToken[]
+  buyerProfile         BuyerProfile?
 }
 
 model Course {
@@ -174,7 +175,8 @@ model Order {
   status        String   @default("CONFIRMED")
   createdAt     DateTime @default(now())
 
-  items OrderItem[]
+  items        OrderItem[]
+  buyerDetails OrderBuyerDetails?
 }
 
 model OrderItem {
@@ -307,4 +309,38 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+// ── Buyer details (asked at checkout) ────────────────────────────────────────
+
+/// The latest buyer details a learner entered at checkout. Used to prefill the
+/// form next time, so repeat buyers don't type everything again.
+model BuyerProfile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  phone      String // +91XXXXXXXXXX
+  city       String
+  state      String
+  background String // WORKING_PROFESSIONAL | STUDENT | FREELANCER
+  ageRange   String? // e.g. "18-24"; optional
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/// A copy of the buyer details exactly as they were when an order was placed,
+/// so reports stay correct even if the learner edits their details later.
+model OrderBuyerDetails {
+  id         String   @id @default(cuid())
+  orderId    String   @unique
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fullName   String
+  email      String
+  phone      String
+  city       String
+  state      String
+  background String
+  ageRange   String?
+  createdAt  DateTime @default(now())
 }

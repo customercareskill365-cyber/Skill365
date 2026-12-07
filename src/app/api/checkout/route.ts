@@ -4,6 +4,7 @@ import { ItemType, ProductKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { safeJsonParse } from "@/lib/format";
+import { buyerDetailsSchema } from "@/lib/buyer-details";
 
 const checkoutSchema = z.object({
   items: z
@@ -16,9 +17,10 @@ const checkoutSchema = z.object({
     )
     .min(1, "Your checkout cart is empty"),
   addonPack: z.boolean().optional().default(false),
-  customerName: z.string().trim().min(2, "Full name is required"),
+  customerName: z.string().optional(), // older clients; the buyer form's name is used
   customerEmail: z.string().optional(),
   cardLast4: z.string().optional().default("4242"),
+  buyer: buyerDetailsSchema,
 });
 
 export async function POST(req: NextRequest) {
@@ -26,13 +28,23 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = checkoutSchema.safeParse(body);
     if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const isBuyerField = issue?.path[0] === "buyer";
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Invalid checkout details" },
+        {
+          error:
+            issue?.path.length === 1 && issue.path[0] === "buyer"
+              ? "Please fill in your details (name, phone, city, state and background)."
+              : issue?.message || "Invalid checkout details",
+          field: isBuyerField ? String(issue?.path[1] ?? "") : undefined,
+        },
         { status: 400 }
       );
     }
 
-    const { items, addonPack, customerName, cardLast4 } = parsed.data;
+    const { items, addonPack, cardLast4, buyer } = parsed.data;
+    // The buyer form's name is the one that goes on the order.
+    const customerName = buyer.fullName;
 
     // Checkout only works for a signed-in learner. It never signs anyone in:
     // typing an email here must not give access to that account.
@@ -44,6 +56,14 @@ export async function POST(req: NextRequest) {
       );
     }
     const userId = sessionUser.id;
+
+    // Remember these details so next checkout is prefilled. Saved even when the
+    // order can't go through yet (e.g. paid items while payments are off).
+    await prisma.buyerProfile.upsert({
+      where: { userId },
+      update: buyer,
+      create: { userId, ...buyer },
+    });
 
     // Resolve prices & validate items server-side
     const resolvedOrderItems: Array<{
@@ -160,8 +180,11 @@ export async function POST(req: NextRequest) {
         items: {
           create: resolvedOrderItems,
         },
+        buyerDetails: {
+          create: { ...buyer, email: sessionUser.email },
+        },
       },
-      include: { items: true },
+      include: { items: true, buyerDetails: true },
     });
 
     // Grant Enrollments, Product Access, Webinar Registrations

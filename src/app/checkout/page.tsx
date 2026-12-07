@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useApp, type CartItem } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+import { BuyerDetailsFields, useBuyerDetails } from "@/components/checkout/BuyerDetailsFields";
 
 interface DashboardOwnershipResponse {
   enrollments?: Array<{ course: { slug: string } }>;
@@ -13,8 +14,7 @@ interface DashboardOwnershipResponse {
 
 export default function UnifiedCheckoutPage() {
   const { user, cart, removeFromCart, clearCart, refreshUser, showToast } = useApp();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const buyer = useBuyerDetails(user);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderResult, setOrderResult] = useState<{
@@ -27,13 +27,6 @@ export default function UnifiedCheckoutPage() {
   const [ownedProductSlugs, setOwnedProductSlugs] = useState<string[]>([]);
   const [ownedWebinarSlugs, setOwnedWebinarSlugs] = useState<string[]>([]);
   const [removingOwned, setRemovingOwned] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      setName((prev) => prev || user.name);
-      setEmail((prev) => prev || user.email);
-    }
-  }, [user]);
 
   useEffect(() => {
     if (!user) {
@@ -111,6 +104,11 @@ export default function UnifiedCheckoutPage() {
     e.preventDefault();
     if (cart.length === 0 || hasDuplicateOwned) return;
 
+    const problem = buyer.validate();
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -123,8 +121,8 @@ export default function UnifiedCheckoutPage() {
             slug: item.slug,
             licenseTier: item.licenseTier || "Solo",
           })),
-          customerName: name.trim(),
-          customerEmail: email.trim(),
+          customerName: buyer.values.fullName.trim(),
+          buyer: buyer.toPayload(),
         }),
       });
       const data = (await res.json()) as {
@@ -335,35 +333,13 @@ export default function UnifiedCheckoutPage() {
             )}
 
             <form onSubmit={handleCheckout} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="uc-name" className="font-label text-label-md text-on-surface">
-                  Full Name
-                </label>
-                <input
-                  id="uc-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jordan Taylor"
-                  className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="uc-email" className="font-label text-label-md text-on-surface">
-                  Account Email
-                </label>
-                <input
-                  id="uc-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="jordan@company.com"
-                  className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
-                />
-              </div>
+              <BuyerDetailsFields
+                idPrefix="uc"
+                user={user}
+                values={buyer.values}
+                onChange={buyer.setValues}
+                hasSaved={buyer.hasSaved}
+              />
 
               <p
                 role="note"
@@ -385,7 +361,7 @@ export default function UnifiedCheckoutPage() {
 
               <button
                 type="submit"
-                disabled={submitting || hasDuplicateOwned}
+                disabled={submitting || hasDuplicateOwned || !user}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
