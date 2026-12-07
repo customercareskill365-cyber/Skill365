@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
       if (!settings.customer.allowSignup) return fail("signup_closed");
 
       // New Google users are Learners. They get an unguessable random password,
-      // so they sign in with Google (no password login until a reset flow exists).
+      // so they sign in with Google. "Forgot password" lets them add a real one.
       user = await prisma.user.create({
         data: {
           email: profile.email,
@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
     }
 
     const token = await signSessionToken(
-      { sub: user.id, email: user.email, role: user.role },
+      { sub: user.id, email: user.email, role: user.role, passwordHash: user.passwordHash },
       true
     );
     const res = NextResponse.redirect(`${base}${getRoleDashboardPath(user.role)}`);

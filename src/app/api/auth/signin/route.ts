@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
     clearFailures(limitKey);
 
     const token = await signSessionToken(
-      { sub: user.id, email: user.email, role: user.role },
+      { sub: user.id, email: user.email, role: user.role, passwordHash: user.passwordHash },
       parsed.data.rememberMe
     );
     await setSessionCookie(token, parsed.data.rememberMe);

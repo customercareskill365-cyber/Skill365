@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SignJWT, jwtVerify } from "jose";
@@ -35,12 +36,20 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   return bcrypt.compare(password, hash);
 }
 
+/**
+ * A short fingerprint of the account's current password. It goes into the login
+ * cookie, so changing or resetting the password signs out every other device.
+ */
+function passwordVersion(passwordHash: string): string {
+  return createHash("sha256").update(passwordHash).digest("base64url").slice(0, 16);
+}
+
 export async function signSessionToken(
-  payload: { sub: string; email: string; role: UserRole },
+  payload: { sub: string; email: string; role: UserRole; passwordHash: string },
   rememberMe = false
 ): Promise<string> {
   const expiresIn = rememberMe ? "30d" : "7d";
-  return new SignJWT({ email: payload.email, role: payload.role })
+  return new SignJWT({ email: payload.email, role: payload.role, pv: passwordVersion(payload.passwordHash) })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -50,7 +59,7 @@ export async function signSessionToken(
 
 export async function verifySessionToken(
   token: string
-): Promise<{ sub: string; email: string; role: UserRole } | null> {
+): Promise<{ sub: string; email: string; role: UserRole; pv: string | null } | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecret());
     if (!payload.sub || typeof payload.email !== "string" || typeof payload.role !== "string") {
@@ -60,6 +69,7 @@ export async function verifySessionToken(
       sub: payload.sub,
       email: payload.email,
       role: payload.role as UserRole,
+      pv: typeof payload.pv === "string" ? payload.pv : null,
     };
   } catch {
     return null;
@@ -101,11 +111,24 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       avatarUrl: true,
       studyStreak: true,
       isActive: true,
+      passwordHash: true,
     },
   });
 
   if (!user || !user.isActive) return null;
-  return user;
+  // The password changed since this login: sign this device out.
+  // (Logins from before this check existed carry no fingerprint and stay valid.)
+  if (verified.pv && verified.pv !== passwordVersion(user.passwordHash)) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    title: user.title,
+    avatarUrl: user.avatarUrl,
+    studyStreak: user.studyStreak,
+    isActive: user.isActive,
+  };
 }
 
 export async function requireUser(): Promise<

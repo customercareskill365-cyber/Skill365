@@ -17,6 +17,7 @@ export const SCHEMA_STATEMENTS: string[] = [
   "CREATE TABLE IF NOT EXISTS \"SiteSetting\" (\n    \"id\" TEXT NOT NULL PRIMARY KEY DEFAULT 'site',\n    \"dataJson\" TEXT NOT NULL,\n    \"updatedById\" TEXT,\n    \"updatedAt\" DATETIME NOT NULL,\n    \"createdAt\" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n)",
   "CREATE TABLE IF NOT EXISTS \"MediaAsset\" (\n    \"id\" TEXT NOT NULL PRIMARY KEY,\n    \"fileName\" TEXT NOT NULL,\n    \"mimeType\" TEXT NOT NULL,\n    \"sizeBytes\" INTEGER NOT NULL,\n    \"width\" INTEGER,\n    \"height\" INTEGER,\n    \"alt\" TEXT NOT NULL DEFAULT '',\n    \"data\" BLOB NOT NULL,\n    \"uploadedById\" TEXT,\n    \"createdAt\" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n)",
   "CREATE TABLE IF NOT EXISTS \"ContactMessage\" (\n    \"id\" TEXT NOT NULL PRIMARY KEY,\n    \"ticketId\" TEXT NOT NULL,\n    \"name\" TEXT NOT NULL,\n    \"email\" TEXT NOT NULL,\n    \"topic\" TEXT NOT NULL,\n    \"message\" TEXT NOT NULL,\n    \"status\" TEXT NOT NULL DEFAULT 'NEW',\n    \"adminNote\" TEXT,\n    \"createdAt\" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    \"updatedAt\" DATETIME NOT NULL\n)",
+  "CREATE TABLE IF NOT EXISTS \"PasswordResetToken\" (\n    \"id\" TEXT NOT NULL PRIMARY KEY,\n    \"userId\" TEXT NOT NULL,\n    \"tokenHash\" TEXT NOT NULL,\n    \"expiresAt\" DATETIME NOT NULL,\n    \"usedAt\" DATETIME,\n    \"createdAt\" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    CONSTRAINT \"PasswordResetToken_userId_fkey\" FOREIGN KEY (\"userId\") REFERENCES \"User\" (\"id\") ON DELETE CASCADE ON UPDATE CASCADE\n)",
   "CREATE UNIQUE INDEX IF NOT EXISTS \"User_email_key\" ON \"User\"(\"email\")",
   "CREATE UNIQUE INDEX IF NOT EXISTS \"Course_slug_key\" ON \"Course\"(\"slug\")",
   "CREATE UNIQUE INDEX IF NOT EXISTS \"Product_slug_key\" ON \"Product\"(\"slug\")",
@@ -27,5 +28,7 @@ export const SCHEMA_STATEMENTS: string[] = [
   "CREATE UNIQUE INDEX IF NOT EXISTS \"LessonProgress_userId_lessonId_key\" ON \"LessonProgress\"(\"userId\", \"lessonId\")",
   "CREATE UNIQUE INDEX IF NOT EXISTS \"ProductAccess_userId_productId_key\" ON \"ProductAccess\"(\"userId\", \"productId\")",
   "CREATE UNIQUE INDEX IF NOT EXISTS \"WebinarRegistration_userId_webinarId_key\" ON \"WebinarRegistration\"(\"userId\", \"webinarId\")",
-  "CREATE UNIQUE INDEX IF NOT EXISTS \"ContactMessage_ticketId_key\" ON \"ContactMessage\"(\"ticketId\")"
+  "CREATE UNIQUE INDEX IF NOT EXISTS \"ContactMessage_ticketId_key\" ON \"ContactMessage\"(\"ticketId\")",
+  "CREATE UNIQUE INDEX IF NOT EXISTS \"PasswordResetToken_tokenHash_key\" ON \"PasswordResetToken\"(\"tokenHash\")",
+  "CREATE INDEX IF NOT EXISTS \"PasswordResetToken_userId_idx\" ON \"PasswordResetToken\"(\"userId\")"
 ];

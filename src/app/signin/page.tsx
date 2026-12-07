@@ -443,7 +443,7 @@ export default function SignInPage() {
               </button>
             </div>
             <p className="font-body text-body-md text-on-surface-variant">
-              Enter your account email to receive reset instructions.
+              Enter the email you sign in with (Learner, Trainer or Admin). We              Enter your account email to receive reset instructions.apos;ll email you a link to choose a new password.
             </p>
             <form onSubmit={handleForgotSubmit} className="flex flex-col gap-3">
               <input

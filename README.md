@@ -61,7 +61,8 @@ All seeded accounts share the password **`Skill365!2026`**:
 - Environment variables:
   - `DATABASE_URL` = `file:./prod.db` (SQLite file inside `prisma/`)
   - `AUTH_SECRET` = a long random string (e.g. from `openssl rand -base64 32`)
-  - `NEXT_PUBLIC_APP_URL` = your site address, e.g. `https://yourdomain.com`
+  - `NEXT_PUBLIC_APP_URL` = your site address, e.g. `https://yourdomain.com` (reset emails link here)
+  - `SMTP_USER` / `SMTP_PASS` = the mailbox that sends "Forgot password" emails (free: a Gmail address and its App Password). Optional: `SMTP_HOST` (default `smtp.gmail.com`), `SMTP_PORT` (default `465`), `MAIL_FROM_NAME` (default `Skill 365`). Without these, "Forgot password" tells people to contact you instead.
 - On every server start (however the host launches it) the app creates/updates the database tables automatically and loads the demo accounts **only when the database is empty**, so restarts and redeploys keep your data.
 
 ### Switching to PostgreSQL

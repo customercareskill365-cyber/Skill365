@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, requireUser, verifyPassword } from "@/lib/auth";
+import {
+  hashPassword,
+  requireUser,
+  setSessionCookie,
+  signSessionToken,
+  verifyPassword,
+} from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -144,6 +150,17 @@ export async function PATCH(req: NextRequest) {
         createdAt: true,
       },
     });
+
+    if (updateData.passwordHash) {
+      // Changing the password signs out other devices; keep this one signed in.
+      const token = await signSessionToken({
+        sub: updatedUser.id,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        passwordHash: updateData.passwordHash,
+      });
+      await setSessionCookie(token);
+    }
 
     return NextResponse.json({
       ok: true,
