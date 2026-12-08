@@ -1,4 +1,4 @@
-const CACHE_NAME = "skill365-pwa-v7";
+const CACHE_NAME = "skill365-pwa-v8";
 const OFFLINE_CACHE = "skill365-offline-content-v2";
 const PRECACHE_URLS = [
   "/",

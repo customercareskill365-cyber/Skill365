@@ -293,7 +293,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     logoUrl: "",
     logoIcon: "school",
     showSiteNameNextToLogo: true,
-    logoHeight: 36,
+    logoHeight: 44,
     faviconUrl: "",
     footerAbout:
       "Practical courses, templates and live sessions on AI and tech skills.",

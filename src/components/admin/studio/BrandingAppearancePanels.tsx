@@ -15,7 +15,6 @@ import {
   ColorField,
   ContrastBadge,
   FieldGrid,
-  IconField,
   ImageField,
   SelectField,
   SmallButton,
@@ -46,9 +45,8 @@ export function BrandingPanel({ draft, setDraft }: PanelProps) {
             label="Logo picture"
             value={b.logoUrl}
             onChange={(v) => set("logoUrl", v)}
-            help="Leave empty to use the icon tile below. PNG with a transparent background works best."
+            help="Leave empty to use the built-in Skill 365 logo. PNG with a transparent background works best."
           />
-          <IconField label="Icon tile (used when there is no logo picture)" value={b.logoIcon} onChange={(v) => set("logoIcon", v)} />
           <div className="flex flex-col gap-1.5">
             <label className="font-label text-label-md text-on-surface" htmlFor="logo-height">
               Logo height: <span className="tabular-nums">{b.logoHeight}px</span>
@@ -65,7 +63,7 @@ export function BrandingPanel({ draft, setDraft }: PanelProps) {
           </div>
           <Toggle
             label="Show site name next to the logo"
-            description="Turn off if your logo picture already contains the name."
+            description="Only for an uploaded logo picture. Turn off if it already contains the name."
             checked={b.showSiteNameNextToLogo}
             onChange={(v) => set("showSiteNameNextToLogo", v)}
           />
@@ -73,7 +71,7 @@ export function BrandingPanel({ draft, setDraft }: PanelProps) {
             label="Browser tab icon (favicon)"
             value={b.faviconUrl}
             onChange={(v) => set("faviconUrl", v)}
-            help="A small square picture. If empty, the logo is used."
+            help="A small square picture. If empty, your uploaded logo is used, or the built-in Skill 365 icon."
           />
         </FieldGrid>
       </Card>
