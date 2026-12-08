@@ -577,7 +577,7 @@ export function SmallButton({
       disabled={disabled}
       title={title}
       aria-label={!children ? title : undefined}
-      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${tones[tone]}`}
+      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded font-label text-label-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${tones[tone]}`}
     >
       {icon && (
         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">

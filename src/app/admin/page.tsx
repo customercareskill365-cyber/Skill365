@@ -1287,6 +1287,12 @@ export default function AdminPortalPage() {
                   <h2 className="font-headline text-headline-sm text-on-surface">
                     Recorded Courses ({data.catalog.courses.length})
                   </h2>
+                  <Link
+                    href="/trainer/launch"
+                    className="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container"
+                  >
+                    Launch a new course
+                  </Link>
                 </div>
                 <div className="divide-y divide-outline-variant">
                   {data.catalog.courses.map((c) => {
@@ -1360,6 +1366,13 @@ export default function AdminPortalPage() {
                             >
                               {isEditing ? "Cancel" : "Edit"}
                             </button>
+
+                            <Link
+                              href={`/trainer/launch/${c.id}`}
+                              className="px-3 py-1.5 rounded border border-outline-variant bg-surface-container-low text-primary hover:border-primary font-label text-label-sm"
+                            >
+                              Launch editor
+                            </Link>
 
                             <button
                               type="button"

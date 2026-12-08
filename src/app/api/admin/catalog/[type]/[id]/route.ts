@@ -3,6 +3,7 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { removeCourseFilesFromDisk } from "@/lib/uploads";
 
 const patchSchema = z.object({
   title: z.string().trim().min(2, "Title must be at least 2 characters").optional(),
@@ -117,7 +118,8 @@ export async function DELETE(
     if (!existing) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
-    await prisma.course.delete({ where: { id } });
+    await removeCourseFilesFromDisk(id);
+  await prisma.course.delete({ where: { id } });
     return NextResponse.json({ ok: true, deletedId: id, type: "course" });
   }
 

@@ -337,6 +337,13 @@ export function LessonPlayerClient({
                 Next
                 <Icon name="chevron_right" className="text-[18px]" />
               </button>
+              <a
+                href={`/courses/${course.slug}/resources`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface-container-low text-primary hover:border-primary font-label text-label-md"
+              >
+                <Icon name="folder_open" className="text-[18px]" />
+                Resources
+              </a>
             </div>
 
             {initialEnrolled && (
