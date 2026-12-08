@@ -55,9 +55,7 @@ export default async function CertificatePage({
       <article className="bg-surface-container-lowest border-2 border-primary rounded-xl p-8 sm:p-14 shadow-md flex flex-col gap-10 relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
           <div className="inline-flex items-center gap-3">
-            <span className="inline-flex items-center justify-center w-11 h-11 rounded bg-primary text-on-primary">
-              <Icon name="school" className="text-[24px]" />
-            </span>
+            <img src="/brand/skill365-logo-circle.svg" alt="" className="w-14 h-14 shrink-0" />
             <div>
               <p className="font-headline text-headline-sm text-on-surface">Skill 365</p>
               <p className="font-body text-body-sm text-on-surface-variant">

@@ -44,6 +44,7 @@ export function SiteFooter() {
           <div className="md:col-span-5 flex flex-col gap-3">
             <BrandLogo
               tone={onDark ? "onDark" : "default"}
+              height={72}
               nameClassName={`font-headline text-headline-sm ${heading}`}
             />
             {branding.footerAbout && (
