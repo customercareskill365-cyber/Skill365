@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { PrismaClient, UserRole, ProductKind, ItemType, WebinarStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -41,11 +42,14 @@ export async function seedDemoData() {
   await prisma.webinar.deleteMany();
   await prisma.user.deleteMany();
 
-  const passwordHash = await bcrypt.hash("Skill365!2026", 10);
+  // Local sample data only. There is no shared demo password: one is generated
+  // for each seed run (or taken from DEMO_PASSWORD) and printed below.
+  const demoPassword = process.env.DEMO_PASSWORD || randomBytes(9).toString("base64url");
+  const passwordHash = await bcrypt.hash(demoPassword, 10);
 
   const jordan = await prisma.user.create({
     data: {
-      email: "learner@skill365.edu",
+      email: "learner@demo.skill365.test",
       name: "Jordan Taylor",
       passwordHash,
       role: UserRole.LEARNER,
@@ -56,7 +60,7 @@ export async function seedDemoData() {
 
   const elena = await prisma.user.create({
     data: {
-      email: "trainer@skill365.edu",
+      email: "trainer@demo.skill365.test",
       name: "Elena Vance",
       passwordHash,
       role: UserRole.TRAINER,
@@ -68,7 +72,7 @@ export async function seedDemoData() {
 
   const marcus = await prisma.user.create({
     data: {
-      email: "marcus@skill365.edu",
+      email: "marcus@demo.skill365.test",
       name: "Marcus Chen",
       passwordHash,
       role: UserRole.TRAINER,
@@ -80,7 +84,7 @@ export async function seedDemoData() {
 
   const priya = await prisma.user.create({
     data: {
-      email: "priya@skill365.edu",
+      email: "priya@demo.skill365.test",
       name: "Priya Nair",
       passwordHash,
       role: UserRole.TRAINER,
@@ -92,7 +96,7 @@ export async function seedDemoData() {
 
   const admin = await prisma.user.create({
     data: {
-      email: "admin@skill365.edu",
+      email: "admin@demo.skill365.test",
       name: "Alex Rivera",
       passwordHash,
       role: UserRole.ADMIN,
@@ -1137,6 +1141,9 @@ export async function seedDemoData() {
     trainer: elena.email,
     admin: admin.email,
   });
+  if (!process.env.DEMO_PASSWORD) {
+    console.log(`Sample accounts password for this local database: ${demoPassword}`);
+  }
 }
 
 // Run directly (npm run db:seed): seed and exit. When imported by the app, only export.

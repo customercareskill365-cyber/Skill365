@@ -2249,7 +2249,7 @@ export default function AdminPortalPage() {
                   required
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
-                  placeholder="alex@skill365.edu"
+                  placeholder="name@email.com"
                   className="rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-sm"
                 />
               </div>
