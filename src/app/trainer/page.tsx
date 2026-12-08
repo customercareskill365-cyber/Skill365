@@ -850,6 +850,15 @@ export default function TrainerPortalPage() {
           <p className="font-body text-body-lg text-on-surface-variant">
             Manage recorded course modules, schedule live webinars, and reply to student Q&amp;A.
           </p>
+          <Link
+            href="/trainer/launch"
+            className="self-start mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              rocket_launch
+            </span>
+            Course launch editor
+          </Link>
         </div>
 
         <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
@@ -992,6 +1001,12 @@ export default function TrainerPortalPage() {
                           className="px-3.5 py-2 rounded border border-outline-variant bg-surface-container-low text-primary font-label text-label-md hover:border-primary"
                         >
                           Preview Player
+                        </Link>
+                        <Link
+                          href={`/trainer/launch/${course.id}`}
+                          className="px-3.5 py-2 rounded border border-primary bg-surface-container-low text-primary font-label text-label-md hover:bg-surface-container"
+                        >
+                          Launch Editor
                         </Link>
                         <button
                           type="button"

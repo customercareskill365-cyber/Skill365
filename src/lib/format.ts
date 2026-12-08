@@ -56,6 +56,10 @@ export function getVideoEmbed(url: string | null | undefined): {
   if (vimeoMatch?.[1]) {
     return { kind: "vimeo", src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
   }
+  // Short clips uploaded from the course launch editor
+  if (/^\/api\/files\/[A-Za-z0-9_-]+$/.test(trimmed)) {
+    return { kind: "video", src: trimmed };
+  }
   if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed)) {
     return { kind: "video", src: trimmed };
   }

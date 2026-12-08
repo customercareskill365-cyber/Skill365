@@ -55,6 +55,7 @@ model User {
   questionsAnswered    Question[]            @relation("QuestionResponder")
   passwordResetTokens  PasswordResetToken[]
   buyerProfile         BuyerProfile?
+  courseFilesUploaded  CourseFile[]
 }
 
 model Course {
@@ -82,6 +83,9 @@ model Course {
 
   modules     Module[]
   enrollments Enrollment[]
+  launch      CourseLaunch?
+  files       CourseFile[]
+  resources   CourseResource[]
 }
 
 model Module {
@@ -343,4 +347,84 @@ model OrderBuyerDetails {
   background String
   ageRange   String?
   createdAt  DateTime @default(now())
+}
+
+// ── Course launch editor (Trainer & Admin) ───────────────────────────────────
+// New tables only: nothing here changes the older tables, so existing data is safe.
+
+/// Extra launch settings for a course: short thumbnail clip, preview video and
+/// the text at the top of the course's resource page.
+model CourseLaunch {
+  id                String   @id @default(cuid())
+  courseId          String   @unique
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  thumbnailVideoUrl String? // short muted looping clip shown instead of the picture
+  previewVideoUrl   String? // YouTube/Vimeo link or an uploaded short clip
+  resourcePageTitle String?
+  resourcePageIntro String?
+  templateName      String? // the template the course was started from
+  updatedById       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+/// A file uploaded from the course launch editor (picture, short video or
+/// document). The bytes are kept on disk next to the database (see
+/// src/lib/uploads.ts); this row records what it is and who uploaded it.
+model CourseFile {
+  id              String   @id @default(cuid())
+  courseId        String?
+  course          Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  kind            String // IMAGE | VIDEO | DOCUMENT
+  purpose         String // THUMBNAIL | THUMBNAIL_VIDEO | PREVIEW_VIDEO | LESSON_VIDEO | RESOURCE
+  fileName        String
+  mimeType        String
+  sizeBytes       Int
+  storageKey      String   @unique
+  isPublic        Boolean  @default(false)
+  uploadedById    String?
+  uploadedBy      User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedByName  String
+  uploadedByEmail String
+  createdAt       DateTime @default(now())
+
+  resources CourseResource[]
+
+  @@index([courseId])
+}
+
+/// One item on a course's resource page: notes, extra notes, sources,
+/// documents, templates or links. Optionally tied to one lesson.
+model CourseResource {
+  id            String      @id @default(cuid())
+  courseId      String
+  course        Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId      String?
+  kind          String // NOTES | EXTRA_NOTES | SOURCE | DOCUMENT | TEMPLATE | LINK
+  title         String
+  body          String      @default("")
+  url           String?
+  fileId        String?
+  file          CourseFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  isPublic      Boolean     @default(false) // true = anyone can see it, even before buying
+  sortOrder     Int         @default(0)
+  createdById   String?
+  createdByName String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([courseId])
+}
+
+/// A saved course template (course outline, price, outcomes and resources)
+/// that a Trainer or Admin can start a new course from.
+model CourseTemplate {
+  id            String   @id @default(cuid())
+  name          String
+  description   String   @default("")
+  dataJson      String
+  createdById   String?
+  createdByName String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

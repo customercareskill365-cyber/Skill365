@@ -3,6 +3,7 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { removeCourseFilesFromDisk } from "@/lib/uploads";
 
 const updateSchema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters").optional(),
@@ -76,6 +77,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  await removeCourseFilesFromDisk(id);
   await prisma.course.delete({ where: { id } });
 
   return NextResponse.json({ ok: true });

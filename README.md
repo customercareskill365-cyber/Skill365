@@ -34,6 +34,20 @@ Courses, digital products and webinars are added, edited and removed in **Catalo
 
 Under the hood: settings live in the `SiteSetting` table (validated with Zod in `src/lib/site-settings-schema.ts`), uploads in `MediaAsset` (served from `/api/media/:id`), and contact messages in `ContactMessage`. All editor APIs under `/api/admin/*` require the Admin role.
 
+## Course launch editor (Trainers & Admins)
+
+Open **Trainer Portal → Course launch editor** (or **Admin → Catalog & Pricing → Launch editor**), at `/trainer/launch`.
+
+- **Start from a template:** Blank, Mini course, Masterclass, 4-week bootcamp, or any template you saved. New courses start as drafts until **Launch course** is pressed.
+- **Name & price:** course name, summary, description, price in ₹, category, level, length, "what you will learn". Admins can also feature a course on the home page.
+- **Thumbnail & videos:** upload or pick a thumbnail picture, a short looping thumbnail video, and a preview video (YouTube/Vimeo link or a short upload).
+- **Lessons & videos:** paste a YouTube link (upload full lessons to YouTube as Unlisted) or upload a short clip for each lesson.
+- **Resources:** notes, extra notes, sources, documents, templates and links, shown on each course's resource page at `/courses/<slug>/resources`. Items can be learners-only or visible to everyone.
+- **Templates:** save a course as a template, download it as a `.json` file, or upload one.
+- **Uploads:** every uploaded file with who uploaded it, when, and where it's used.
+
+Limits: pictures 5 MB, documents 20 MB, short videos 50 MB. Uploaded files are stored on disk in `UPLOADS_DIR`, or by default in a `skill365-uploads` folder next to the database file when `DATABASE_URL` is an absolute path (so redeploys keep them). Lesson videos and resources can only be opened by Admins, the course's trainer and enrolled learners (free-preview lessons and "visible to everyone" items are open to all).
+
 ## Quick Start
 
 ```bash

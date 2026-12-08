@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
-import { safeJsonParse } from "@/lib/format";
+import { getVideoEmbed, safeJsonParse } from "@/lib/format";
 import { CourseCheckoutPanel } from "@/components/checkout/CourseCheckoutPanel";
 import { Icon } from "@/components/ui/Icon";
 
@@ -32,6 +32,8 @@ export default async function CourseDetailPage({
       instructor: {
         select: { id: true, name: true, title: true, avatarUrl: true },
       },
+      launch: { select: { thumbnailVideoUrl: true, previewVideoUrl: true } },
+      _count: { select: { resources: true } },
       modules: {
         orderBy: { sortOrder: "asc" },
         include: {
@@ -49,6 +51,10 @@ export default async function CourseDetailPage({
   }
 
   const user = await getSessionUser();
+  const thumbnailVideo = course.launch?.thumbnailVideoUrl
+    ? getVideoEmbed(course.launch.thumbnailVideoUrl)
+    : null;
+  const previewVideo = course.launch?.previewVideoUrl ? getVideoEmbed(course.launch.previewVideoUrl) : null;
   const enrollment = user
     ? await prisma.enrollment.findUnique({
         where: { userId_courseId: { userId: user.id, courseId: course.id } },
@@ -75,11 +81,24 @@ export default async function CourseDetailPage({
         <div className="lg:col-span-7 flex flex-col gap-8">
           <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
             <div className="aspect-video w-full bg-surface-container-low border-b border-outline-variant overflow-hidden">
-              <img
-                src={course.imageUrl}
-                alt={course.title}
-                className="w-full h-full object-cover"
-              />
+              {thumbnailVideo?.kind === "video" ? (
+                <video
+                  src={thumbnailVideo.src}
+                  poster={course.imageUrl}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-label={course.title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <img
+                  src={course.imageUrl}
+                  alt={course.title}
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
 
             <div className="p-6 sm:p-8 flex flex-col gap-5">
@@ -120,6 +139,24 @@ export default async function CourseDetailPage({
               </div>
             </div>
           </section>
+
+          {/* Preview video (set in the course launch editor) */}
+          {previewVideo && previewVideo.kind !== "interactive" && (
+            <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-4">
+              <h2 className="font-headline text-headline-md text-on-surface">Watch the preview</h2>
+              {previewVideo.kind === "video" ? (
+                <video src={previewVideo.src} poster={course.imageUrl} controls playsInline preload="metadata" className="w-full aspect-video rounded-md bg-black" />
+              ) : (
+                <iframe
+                  src={previewVideo.src}
+                  title={`${course.title} preview`}
+                  className="w-full aspect-video rounded-md bg-black"
+                  allow="accelerometer; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+            </section>
+          )}
 
           {/* What You Will Learn */}
           <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-4">
@@ -189,6 +226,23 @@ export default async function CourseDetailPage({
             </div>
           </section>
 
+          {course._count.resources > 0 && (
+            <Link
+              href={`/courses/${course.slug}/resources`}
+              className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex items-center justify-between gap-4 hover:border-primary transition-colors"
+            >
+              <span className="flex items-center gap-3">
+                <Icon name="folder_open" className="text-[24px] text-primary" />
+                <span className="flex flex-col">
+                  <span className="font-headline text-headline-sm text-on-surface">Course resources</span>
+                  <span className="font-body text-body-sm text-on-surface-variant">
+                    Notes, sources, documents and templates for this course
+                  </span>
+                </span>
+              </span>
+              <Icon name="chevron_right" className="text-[22px] text-primary" />
+            </Link>
+          )}
         </div>
 
         {/* Right Column: Sticky Order Summary & Prototype Checkout */}
