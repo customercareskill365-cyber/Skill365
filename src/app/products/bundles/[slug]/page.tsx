@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { formatPrice, safeJsonParse } from "@/lib/format";
 import { BundleCheckoutCard } from "@/components/products/BundleCheckoutCard";
+import { Icon } from "@/components/ui/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -78,16 +79,14 @@ export default async function BundleDetailPage({
           href="/#products"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container transition-colors duration-state-change"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          <span>Back to Digital Products</span>
+          <Icon name="arrow_back" className="text-[18px]" />
+          <span>Back to templates</span>
         </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-7 flex flex-col gap-8">
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
             <div className="aspect-video w-full bg-surface-container-low border-b border-outline-variant overflow-hidden">
               <img
                 src={product.imageUrl || "/images/bundle-ai-builder.png"}
@@ -98,11 +97,9 @@ export default async function BundleDetailPage({
 
             <div className="p-6 sm:p-8 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary text-on-primary">
-                  <span className="font-label text-label-md">{product.badge}</span>
-                </span>
-                <span className="font-mono text-mono-md text-primary tabular-nums">
-                  {itemized.length} Core Products Included
+                <span className="font-label text-label-md text-tertiary">{product.badge}</span>
+                <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                  {itemized.length} {itemized.length === 1 ? "item" : "items"} included
                 </span>
               </div>
 
@@ -116,13 +113,13 @@ export default async function BundleDetailPage({
             </div>
           </section>
 
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-4">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-headline text-headline-md text-on-surface">
-                Everything Included
+                What you get
               </h2>
-              <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
-                {formatPrice(totalValueCents)} total value
+              <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                {formatPrice(totalValueCents)} if bought separately
               </span>
             </div>
 
@@ -134,11 +131,6 @@ export default async function BundleDetailPage({
                   className="p-4 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-low text-primary shrink-0">
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                        {item.icon}
-                      </span>
-                    </span>
                     <div className="min-w-0">
                       <p className="font-title text-title-md text-on-surface truncate">
                         {item.title}

@@ -29,11 +29,6 @@ export default async function PurchasedPromptViewerPage({
   if (!allowed) {
     return (
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center flex flex-col items-center gap-4">
-        <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-surface-container-low text-primary border border-outline-variant">
-          <span className="material-symbols-outlined text-[28px]" aria-hidden="true">
-            lock
-          </span>
-        </span>
         <h1 className="font-headline text-headline-md text-on-surface">
           Access Required for {product.title}
         </h1>
@@ -45,14 +40,14 @@ export default async function PurchasedPromptViewerPage({
             href={`/products/prompts/${product.slug}`}
             className="px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
           >
-            View Product Details
+            View product details
           </Link>
           {!user && (
             <Link
               href="/signin"
               className="px-5 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant font-label text-label-lg"
             >
-              Sign In
+              Sign in
             </Link>
           )}
         </div>

@@ -47,14 +47,14 @@ const config: Config = {
         "inverse-on-surface": "var(--color-inverse-on-surface)",
         "inverse-primary": "var(--color-inverse-primary)",
         // Always-dark surfaces (footer, code snippets, certificate seals)
-        "dark-surface": "#11131B",
-        "dark-surface-low": "#1A1B23",
-        "dark-surface-high": "#282932",
-        "dark-on-surface": "#E2E1ED",
-        "dark-on-surface-variant": "#C4C5D7",
-        "dark-outline-variant": "#434655",
-        "dark-primary": "#B7C4FF",
-        "dark-on-primary": "#002682",
+        "dark-surface": "#18181B",
+        "dark-surface-low": "#1F1F23",
+        "dark-surface-high": "#27272A",
+        "dark-on-surface": "#E4E4E7",
+        "dark-on-surface-variant": "#A1A1AA",
+        "dark-outline-variant": "#3F3F46",
+        "dark-primary": "#9DB2F5",
+        "dark-on-primary": "#0B1B4D",
       },
       borderRadius: {
         // Driven by the Admin "Corner style" setting (falls back to the original sizes)

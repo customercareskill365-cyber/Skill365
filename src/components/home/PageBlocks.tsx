@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 
 /** Safely read a text value from a Page Builder block. */
 export function text(value: unknown): string {
@@ -138,9 +139,6 @@ export function CtaBlock({ id, data }: BlockProps) {
             className={`shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ${button}`}
           >
             {text(data.buttonLabel)}
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              arrow_forward
-            </span>
           </SmartLink>
         )}
       </div>
@@ -155,7 +153,7 @@ export function StatsBlock({ id, data, bg }: BlockProps) {
     <section id={id} className={`${bg} border-b border-outline-variant`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col gap-8">
         {text(data.heading) && (
-          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-center text-balance">
+          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
             {text(data.heading)}
           </h2>
         )}
@@ -163,9 +161,9 @@ export function StatsBlock({ id, data, bg }: BlockProps) {
           {items.map((item, index) => (
             <div
               key={index}
-              className="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col items-center gap-1 text-center shadow-sm"
+              className="flex flex-col gap-1 border-l-2 border-outline-variant pl-4"
             >
-              <span className="font-headline text-headline-md text-primary tabular-nums">
+              <span className="font-headline text-headline-md text-on-surface tabular-nums">
                 {text(item.value)}
               </span>
               <span className="font-body text-body-md text-on-surface-variant">{text(item.label)}</span>
@@ -196,12 +194,7 @@ export function FaqBlock({ id, data, bg }: BlockProps) {
             >
               <summary className="flex items-center justify-between gap-3 cursor-pointer list-none font-title text-title-md text-on-surface">
                 {text(item.question)}
-                <span
-                  className="material-symbols-outlined text-[20px] text-primary transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                >
-                  expand_more
-                </span>
+                <Icon name="expand_more" className="text-[20px] text-primary transition-transform group-open:rotate-180" />
               </summary>
               <p className="mt-3 font-body text-body-md text-on-surface-variant text-pretty whitespace-pre-line">
                 {text(item.answer)}

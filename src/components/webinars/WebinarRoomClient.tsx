@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+import { Icon } from "@/components/ui/Icon";
 
 interface WebinarQuestion {
   id: string;
@@ -117,28 +118,23 @@ export function WebinarRoomClient({
           href={isHostOrAdmin ? "/trainer" : registered ? "/dashboard" : "/#webinars"}
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
+          <Icon name="arrow_back" className="text-[18px]" />
           {isHostOrAdmin
-            ? "Back to Trainer Studio"
+            ? "Back to trainer studio"
             : registered
             ? "Back to Dashboard"
-            : "Back to Upcoming Webinars"}
+            : "Back to live sessions"}
         </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 flex flex-col gap-6">
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary text-on-tertiary font-label text-label-md">
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  videocam
-                </span>
                 {webinar.status} · {seatsLeft} Seats Left
               </span>
-              <span className="font-mono text-mono-md text-primary tabular-nums">
+              <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                 {webinar.dateLabel}
               </span>
             </div>
@@ -167,7 +163,7 @@ export function WebinarRoomClient({
           </section>
 
           {/* Live Q&A / Session Thread */}
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
             <h2 className="font-headline text-headline-md text-on-surface">
               Pre-Session &amp; Live Q&amp;A ({questions.length})
             </h2>
@@ -186,7 +182,7 @@ export function WebinarRoomClient({
                   disabled={posting || !questionText.trim()}
                   className="px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md cursor-pointer disabled:opacity-50"
                 >
-                  {posting ? "Sending..." : "Submit Question"}
+                  {posting ? "Sending..." : "Submit question"}
                 </button>
               </form>
             ) : (
@@ -209,7 +205,7 @@ export function WebinarRoomClient({
                       {q.author.name}
                     </span>
                     <span className="font-label text-[11px] text-primary">
-                      {q.answer ? "Host Replied" : "Queued for Live Q&A"}
+                      {q.answer ? "Host replied" : "Queued for Live Q&A"}
                     </span>
                   </div>
                   <p className="font-body text-body-md text-on-surface">{q.body}</p>
@@ -228,10 +224,10 @@ export function WebinarRoomClient({
         </div>
 
         {/* Right Waiting Room Access Card */}
-        <aside className="lg:col-span-5 lg:sticky lg:top-24 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+        <aside className="lg:col-span-5 lg:sticky lg:top-24 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
           <div className="flex items-center justify-between pb-4 border-b border-outline-variant">
             <h2 className="font-headline text-headline-sm text-on-surface">
-              Waiting Room Access
+              Waiting room access
             </h2>
             <span className="font-headline text-headline-md text-primary tabular-nums">
               {formatPrice(webinar.priceCents)}
@@ -242,11 +238,8 @@ export function WebinarRoomClient({
             <div className="flex flex-col gap-4">
               {isHostOrAdmin ? (
                 <div className="p-4 rounded-md bg-surface-container-low border border-primary flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">
-                    co_present
-                  </span>
                   <div className="flex flex-col gap-1.5">
-                    <p className="font-title text-title-md text-on-surface">Host View</p>
+                    <p className="font-title text-title-md text-on-surface">Host view</p>
                     <p className="font-body text-body-sm text-on-surface-variant">
                       {isUpcoming
                         ? "Live session link activates 15 minutes before kickoff."
@@ -256,18 +249,14 @@ export function WebinarRoomClient({
                       href="/trainer"
                       className="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline"
                     >
-                      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                        arrow_back
-                      </span>
-                      Back to Trainer Studio
+                      <Icon name="arrow_back" className="text-[15px]" />
+                      Back to trainer studio
                     </Link>
                   </div>
                 </div>
               ) : (
                 <div className="p-4 rounded-md bg-surface-container-low border border-primary flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">
-                    check_circle
-                  </span>
+                  <Icon name="check_circle" className="text-[20px] text-primary shrink-0" />
                   <div>
                     <p className="font-title text-title-md text-on-surface">Your seat is confirmed</p>
                     <p className="font-body text-body-sm text-on-surface-variant">
@@ -286,10 +275,7 @@ export function WebinarRoomClient({
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
                 >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    video_call
-                  </span>
-                  {isUpcoming ? "Preview Waiting Room Link" : "Open Live Meeting Room"}
+                  {isUpcoming ? "Preview waiting room link" : "Open live meeting room"}
                 </a>
                 {isUpcoming && (
                   <p className="font-body text-body-sm text-on-surface-variant text-center">
@@ -302,9 +288,6 @@ export function WebinarRoomClient({
                 href={`/api/webinars/${webinar.slug}/ics`}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  calendar_add_on
-                </span>
                 Download Calendar Invite (.ics)
               </a>
             </div>
@@ -316,22 +299,16 @@ export function WebinarRoomClient({
                 onClick={handleReserveSeat}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  event_available
-                </span>
                 {reserving
-                  ? "Confirming Seat..."
+                  ? "Confirming seat…"
                   : webinar.priceCents === 0
-                  ? "Reserve Free Seat"
+                  ? "Reserve free seat"
                   : `Reserve Seat · ${formatPrice(webinar.priceCents)}`}
               </button>
               <a
                 href={`/api/webinars/${webinar.slug}/ics`}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low font-label text-label-md"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  calendar_add_on
-                </span>
                 Save Placeholder to Calendar (.ics)
               </a>
             </div>

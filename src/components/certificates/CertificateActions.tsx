@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/components/providers/AppProviders";
+import { Icon } from "@/components/ui/Icon";
 
 export function CertificateActions({ code }: { code: string }) {
   const { showToast } = useApp();
@@ -26,10 +27,8 @@ export function CertificateActions({ code }: { code: string }) {
         onClick={() => window.print()}
         className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer"
       >
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          print
-        </span>
-        Print / Save PDF
+        <Icon name="print" className="text-[18px]" />
+        Print or save as PDF
       </button>
 
       <button
@@ -37,10 +36,8 @@ export function CertificateActions({ code }: { code: string }) {
         onClick={handleCopyLink}
         className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:border-primary font-label text-label-lg cursor-pointer"
       >
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          {copied ? "check" : "share"}
-        </span>
-        {copied ? "Link Copied" : "Copy Verification Link"}
+        <Icon name={copied ? "check" : "share"} className="text-[18px]" />
+        {copied ? "Link copied" : "Copy verification link"}
       </button>
     </div>
   );

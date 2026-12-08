@@ -3,6 +3,7 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, requireRole } from "@/lib/auth";
+import { generateTemporaryPassword } from "@/lib/temp-password";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +79,8 @@ export async function POST(req: NextRequest) {
       ? "Skill 365 Instructor"
       : "Skill 365 Learner";
 
-  const passwordHash = await hashPassword(rawPassword || "Skill365!2026");
+  const temporaryPassword = rawPassword ? null : generateTemporaryPassword();
+  const passwordHash = await hashPassword(rawPassword || temporaryPassword!);
 
   const user = await prisma.user.create({
     data: {
@@ -101,5 +103,5 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ user }, { status: 201 });
+  return NextResponse.json({ user, temporaryPassword }, { status: 201 });
 }

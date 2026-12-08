@@ -132,7 +132,7 @@ export function BuyerDetailsFields({ idPrefix, user, values, onChange, hasSaved 
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id("name")} className={labelClass}>
-          Full Name
+          Full name
         </label>
         <input
           id={id("name")}
@@ -156,7 +156,7 @@ export function BuyerDetailsFields({ idPrefix, user, values, onChange, hasSaved 
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id("phone")} className={labelClass}>
-          Mobile Number
+          Mobile number
         </label>
         <div className="flex items-stretch">
           <span className="inline-flex items-center px-3 rounded-l border border-r-0 border-outline-variant bg-surface-container-low font-body text-body-md text-on-surface-variant">
@@ -255,7 +255,7 @@ export function BuyerDetailsFields({ idPrefix, user, values, onChange, hasSaved 
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id("age")} className={labelClass}>
-          Age Group <span className="text-on-surface-variant font-normal">(optional)</span>
+          Age group <span className="text-on-surface-variant font-normal">(optional)</span>
         </label>
         <select id={id("age")} value={values.ageRange} onChange={set("ageRange")} className={inputClass}>
           <option value="">Prefer not to say</option>

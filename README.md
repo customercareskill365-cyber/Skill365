@@ -45,15 +45,11 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-### Demo Accounts
+### Sample data (local only)
 
-All seeded accounts share the password **`Skill365!2026`**:
+`npm run setup` fills a local database with sample courses, products and accounts so you can try every page. It never runs on the live site: demo data does not load in production unless `LOAD_DEMO_DATA=true` is set. There is no shared password: the seed prints a fresh one for the sample accounts each time it runs (set `DEMO_PASSWORD` to choose your own). The sample accounts use `@demo.skill365.test` addresses, which can never receive email.
 
-| Role | Name | Email | Portal |
-| --- | --- | --- | --- |
-| Learner | Jordan Taylor | `learner@skill365.edu` | `/dashboard` |
-| Trainer | Elena Vance | `trainer@skill365.edu` | `/trainer` |
-| Admin | Alex Rivera | `admin@skill365.edu` | `/admin` |
+Never run `npm run setup` or `npm run db:seed` against the live database: the seed deletes existing users and catalog data first.
 
 ### Deploying to a host (e.g. Hostinger, Render, Railway)
 

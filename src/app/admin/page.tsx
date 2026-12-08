@@ -310,6 +310,7 @@ export default function AdminPortalPage() {
   const [newUserPassword, setNewUserPassword] = useState("");
   const [creatingUser, setCreatingUser] = useState(false);
   const [resettingUserId, setResettingUserId] = useState<string | null>(null);
+  const [issuedPassword, setIssuedPassword] = useState<{ who: string; password: string } | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -693,9 +694,11 @@ export default function AdminPortalPage() {
       });
       if (res.ok) {
         if (updates.resetPassword) {
-          showToast(
-            `Password reset to Skill365!2026${userName ? ` for ${userName}` : ""}`
-          );
+          const body = (await res.json().catch(() => ({}))) as { temporaryPassword?: string | null };
+          if (body.temporaryPassword) {
+            setIssuedPassword({ who: userName || "this user", password: body.temporaryPassword });
+          }
+          showToast(`New one-time password created${userName ? ` for ${userName}` : ""}`);
         } else {
           showToast("User permissions updated");
         }
@@ -727,6 +730,10 @@ export default function AdminPortalPage() {
       });
 
       if (res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { temporaryPassword?: string | null };
+        if (body.temporaryPassword) {
+          setIssuedPassword({ who: newUserName, password: body.temporaryPassword });
+        }
         showToast(`Created account for ${newUserName}`);
         setNewUserName("");
         setNewUserEmail("");
@@ -2118,7 +2125,7 @@ export default function AdminPortalPage() {
                         htmlFor="create-item-price"
                         className="font-label text-label-md text-on-surface"
                       >
-                        Solo Price (USD)
+                        Solo Price (₹)
                       </label>
                       <input
                         id="create-item-price"
@@ -2135,7 +2142,7 @@ export default function AdminPortalPage() {
                         htmlFor="create-item-team-price"
                         className="font-label text-label-md text-on-surface"
                       >
-                        Team Price (USD)
+                        Team Price (₹)
                       </label>
                       <input
                         id="create-item-team-price"
@@ -2154,7 +2161,7 @@ export default function AdminPortalPage() {
                       htmlFor="create-item-price"
                       className="font-label text-label-md text-on-surface"
                     >
-                      Course Price (USD)
+                      Course Price (₹)
                     </label>
                     <input
                       id="create-item-price"
@@ -2192,10 +2199,25 @@ export default function AdminPortalPage() {
                   Create / Invite User
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  Leave password blank to assign the prototype default (<code className="font-mono">Skill365!2026</code>).
+                  Leave the password blank to create a random one-time password.
                 </p>
               </div>
             </div>
+            {issuedPassword && (
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded border border-outline-variant bg-surface-container-low">
+                <p className="font-body text-body-md text-on-surface">
+                  One-time password for {issuedPassword.who}:{" "}
+                  <code className="font-mono select-all">{issuedPassword.password}</code>. Send it to them privately; it is shown only once.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIssuedPassword(null)}
+                  className="font-label text-label-md text-primary hover:underline cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
 
             <form
               onSubmit={handleCreateUser}
@@ -2227,7 +2249,7 @@ export default function AdminPortalPage() {
                   required
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
-                  placeholder="alex@skill365.edu"
+                  placeholder="name@email.com"
                   className="rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-sm"
                 />
               </div>

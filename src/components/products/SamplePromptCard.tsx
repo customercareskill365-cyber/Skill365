@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/components/providers/AppProviders";
+import { Icon } from "@/components/ui/Icon";
 
 export function SamplePromptCard({
   prompt,
@@ -32,22 +33,20 @@ export function SamplePromptCard({
   }
 
   return (
-    <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-4">
+    <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-headline text-headline-md text-on-surface">
-          Sample Prompt Inside
+          Sample prompt inside
         </h2>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-mono-md text-primary">{prompt.id}</span>
+          <span className="font-body text-body-sm text-on-surface-variant">{prompt.id}</span>
           <button
             type="button"
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              {copied ? "check" : "content_copy"}
-            </span>
-            <span>{copied ? "Copied" : "Copy Prompt"}</span>
+            <Icon name={copied ? "check" : "content_copy"} className="text-[16px]" />
+            <span>{copied ? "Copied" : "Copy prompt"}</span>
           </button>
         </div>
       </div>

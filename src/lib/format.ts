@@ -1,10 +1,12 @@
+/** Prices are stored in the smallest unit (paise) and shown in Indian rupees. */
 export function formatPrice(cents: number, withDecimals = false): string {
   if (cents === 0) return "Free";
-  const dollars = cents / 100;
-  if (withDecimals) {
-    return `$${dollars.toFixed(2)}`;
-  }
-  return Number.isInteger(dollars) ? `$${dollars}` : `$${dollars.toFixed(2)}`;
+  const rupees = cents / 100;
+  const showDecimals = withDecimals || !Number.isInteger(rupees);
+  return `₹${rupees.toLocaleString("en-IN", {
+    minimumFractionDigits: showDecimals ? 2 : 0,
+    maximumFractionDigits: showDecimals ? 2 : 0,
+  })}`;
 }
 
 export function slugify(input: string): string {

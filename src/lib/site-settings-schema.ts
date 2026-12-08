@@ -166,6 +166,37 @@ export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 // ── Defaults (match the original hand-built site exactly) ────────────────────
 
 export const DEFAULT_LIGHT: ColorSet = {
+  primary: "#1F45B5",
+  onPrimary: "#FFFFFF",
+  primaryContainer: "#183A99",
+  secondary: "#52525B",
+  tertiary: "#9A3412",
+  tertiaryContainer: "#C2410C",
+  background: "#FFFFFF",
+  card: "#FFFFFF",
+  softSurface: "#F5F5F4",
+  text: "#18181B",
+  mutedText: "#52525B",
+  border: "#E4E4E7",
+};
+
+export const DEFAULT_DARK: ColorSet = {
+  primary: "#9DB2F5",
+  onPrimary: "#0B1B4D",
+  primaryContainer: "#B9C9F8",
+  secondary: "#A1A1AA",
+  tertiary: "#FDBA74",
+  tertiaryContainer: "#9A3412",
+  background: "#121214",
+  card: "#18181B",
+  softSurface: "#1C1C20",
+  text: "#ECECEE",
+  mutedText: "#A1A1AA",
+  border: "#2E2E33",
+};
+
+/** The palette the site shipped with before Dec 2026; treated as "untouched" and upgraded. */
+const LEGACY_LIGHT: ColorSet = {
   primary: "#0037B0",
   onPrimary: "#FFFFFF",
   primaryContainer: "#1D4ED8",
@@ -180,7 +211,7 @@ export const DEFAULT_LIGHT: ColorSet = {
   border: "#C4C5D7",
 };
 
-export const DEFAULT_DARK: ColorSet = {
+const LEGACY_DARK: ColorSet = {
   primary: "#B7C4FF",
   onPrimary: "#002682",
   primaryContainer: "#1D4ED8",
@@ -195,25 +226,29 @@ export const DEFAULT_DARK: ColorSet = {
   border: "#434655",
 };
 
+function sameColors(a: ColorSet, b: ColorSet): boolean {
+  return (Object.keys(b) as (keyof ColorSet)[]).every((k) => a[k].toUpperCase() === b[k].toUpperCase());
+}
+
 export const DEFAULT_SECTIONS: PageSection[] = [
   {
     id: "hero",
     type: "hero",
     visible: true,
     data: {
-      badge: "Learn & Build Year-Round",
-      title: "Master High-Impact Digital Skills, 365 Days a Year.",
+      badge: "",
+      title: "Practical AI and tech skills you can use at work.",
       subtitle:
-        "Self-paced recorded courses, production-ready templates, and live expert webinars built to help professionals and creators ship faster.",
-      primaryLabel: "Browse Recorded Courses",
+        "Recorded courses, ready-made templates and live sessions for working professionals, students and freelancers.",
+      primaryLabel: "Browse courses",
       primaryHref: "#courses",
-      secondaryLabel: "Shop Digital Products",
+      secondaryLabel: "Templates and prompts",
       secondaryHref: "#products",
       imageUrl: "/images/hero-learning.jpg",
-      imageAlt: "Sunlit studio workspace with laptop displaying structured Skill 365 learning modules",
-      cardTitle: "Lifetime On-Demand Access",
-      cardSubtitle: "HD lessons, source files & certificates",
-      cardTag: "365 Days",
+      imageAlt: "A Skill 365 lesson",
+      cardTitle: "",
+      cardSubtitle: "",
+      cardTag: "",
       stats: [
         { value: "18,400+", label: "Active learners" },
         { value: "4.9 / 5", label: "Course rating" },
@@ -226,9 +261,9 @@ export const DEFAULT_SECTIONS: PageSection[] = [
     type: "courses",
     visible: true,
     data: {
-      heading: "Featured Recorded Courses",
+      heading: "Courses",
       subheading:
-        "Structured video curricula taught by practitioners, complete with downloadable project files.",
+        "Recorded video lessons with the project files used in each one.",
     },
   },
   {
@@ -236,8 +271,8 @@ export const DEFAULT_SECTIONS: PageSection[] = [
     type: "products",
     visible: true,
     data: {
-      heading: "Digital Products & Toolkits",
-      subheading: "Instant-download templates, tested prompt libraries, and discounted all-in-one bundles.",
+      heading: "Templates and prompts",
+      subheading: "Download right after purchase. Bundles cost less than buying each item.",
     },
   },
   {
@@ -245,8 +280,8 @@ export const DEFAULT_SECTIONS: PageSection[] = [
     type: "webinars",
     visible: true,
     data: {
-      heading: "Upcoming Live Webinars",
-      subheading: "Interactive sessions with live Q&A, real-time walkthroughs, and on-demand replay access.",
+      heading: "Live sessions",
+      subheading: "Join live, ask questions, and watch the recording later.",
     },
   },
 ];
@@ -254,14 +289,14 @@ export const DEFAULT_SECTIONS: PageSection[] = [
 export const DEFAULT_SETTINGS: SiteSettings = {
   branding: {
     siteName: "Skill 365",
-    tagline: "Recorded Courses, Digital Products & Live Webinars",
+    tagline: "Courses, templates and live sessions",
     logoUrl: "",
     logoIcon: "school",
     showSiteNameNextToLogo: true,
     logoHeight: 36,
     faviconUrl: "",
     footerAbout:
-      "Practical recorded courses, ready-to-use digital products, and live expert webinars built for continuous learning.",
+      "Practical courses, templates and live sessions on AI and tech skills.",
     copyright: "© 2026 Skill 365. All rights reserved.",
     contactEmail: "hello@skill365.edu",
     whatsappNumber: "+1 (555) 019-2834",
@@ -280,23 +315,23 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     bodyFont: "Instrument Sans",
     cornerStyle: "soft",
     defaultTheme: "light",
-    footerStyle: "brand",
+    footerStyle: "dark",
   },
   homepage: { sections: DEFAULT_SECTIONS },
   navigation: {
     header: [
       { id: "nav-courses", label: "Courses", href: "/#courses", icon: "menu_book", visible: true, newTab: false },
-      { id: "nav-products", label: "Digital Products", href: "/#products", icon: "inventory_2", visible: true, newTab: false },
-      { id: "nav-webinars", label: "Live Webinars", href: "/#webinars", icon: "video_camera_front", visible: true, newTab: false },
+      { id: "nav-products", label: "Templates", href: "/#products", icon: "inventory_2", visible: true, newTab: false },
+      { id: "nav-webinars", label: "Live sessions", href: "/#webinars", icon: "video_camera_front", visible: true, newTab: false },
       { id: "nav-contact", label: "Contact", href: "/contact", icon: "mail", visible: true, newTab: false },
     ],
     footerHeading: "Platform",
     footer: [
-      { id: "ft-courses", label: "Recorded Courses", href: "/#courses", icon: "menu_book", visible: true, newTab: false },
-      { id: "ft-products", label: "Digital Products", href: "/#products", icon: "inventory_2", visible: true, newTab: false },
-      { id: "ft-webinars", label: "Live Webinars", href: "/#webinars", icon: "video_camera_front", visible: true, newTab: false },
-      { id: "ft-contact", label: "Contact Us", href: "/contact", icon: "mail", visible: true, newTab: false },
-      { id: "ft-signin", label: "Role Portals (Sign In)", href: "/signin", icon: "login", visible: true, newTab: false },
+      { id: "ft-courses", label: "Courses", href: "/#courses", icon: "menu_book", visible: true, newTab: false },
+      { id: "ft-products", label: "Templates", href: "/#products", icon: "inventory_2", visible: true, newTab: false },
+      { id: "ft-webinars", label: "Live sessions", href: "/#webinars", icon: "video_camera_front", visible: true, newTab: false },
+      { id: "ft-contact", label: "Contact", href: "/contact", icon: "mail", visible: true, newTab: false },
+      { id: "ft-signin", label: "Sign in", href: "/signin", icon: "login", visible: true, newTab: false },
     ],
   },
   customer: {
@@ -314,24 +349,19 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       dismissible: true,
     },
     contactTopics: [
-      "Course Inquiry",
-      "Team & Bulk Licenses",
-      "Custom Bundle",
-      "Technical Support",
-      "Become a Trainer",
+      "A course",
+      "A purchase or payment",
+      "My account",
+      "Something is broken",
+      "Teaching with Skill 365",
     ],
     contactPage: {
-      badge: "Get in Touch",
-      heading: "Contact Skill 365",
+      badge: "",
+      heading: "Contact us",
       intro:
-        "Questions about recorded courses, team licenses, custom bundles, or trainer partnerships? Reach our support and partnerships team below.",
-      responseTime: "< 24 hours",
+        "Questions about a course, a purchase or your account? Send a message and we will reply by email.",
+      responseTime: "",
       faqs: [
-        {
-          question: "How do team & bulk licenses work?",
-          answer:
-            "Every digital template, prompt library, and bundle includes a Team License tier for up to 10 seats. Need 15+ seats or custom invoicing? Choose Team & Bulk Licenses in the form.",
-        },
         {
           question: "How can employers verify my certificate?",
           answer:
@@ -340,7 +370,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
         {
           question: "Where do I access purchased courses and downloads?",
           answer:
-            "Checkout unlocks courses, Notion templates, prompt packs, and webinar seats immediately inside your Learner Dashboard.",
+            "Everything you buy appears straight away under My learning after you sign in.",
         },
       ],
     },
@@ -587,7 +617,16 @@ export function mergeDeep<T>(base: T, override: unknown): T {
 export function normalizeSettings(raw: unknown): SiteSettings {
   const merged = mergeDeep(DEFAULT_SETTINGS, raw);
   const parsed = siteSettingsSchema.safeParse(merged);
-  return parsed.success ? parsed.data : DEFAULT_SETTINGS;
+  if (!parsed.success) return DEFAULT_SETTINGS;
+  const settings = parsed.data;
+  // Saved copies of the old default palette follow the new default palette.
+  if (sameColors(settings.appearance.light, LEGACY_LIGHT)) settings.appearance.light = DEFAULT_LIGHT;
+  if (sameColors(settings.appearance.dark, LEGACY_DARK)) settings.appearance.dark = DEFAULT_DARK;
+  // Old developer wording in saved navigation.
+  for (const link of settings.navigation.footer) {
+    if (link.label === "Role Portals (Sign In)") link.label = "Sign in";
+  }
+  return settings;
 }
 
 export function newId(prefix: string): string {
@@ -672,79 +711,29 @@ function colorVars(c: ColorSet, isDark: boolean): Record<string, string> {
   };
 }
 
-/** Exact original color tokens from globals.css (used when a palette is reset). */
-const ORIGINAL_LIGHT_VARS: Record<string, string> = {
-  "--color-primary": "#0037b0",
-  "--color-on-primary": "#ffffff",
-  "--color-primary-container": "#1d4ed8",
-  "--color-on-primary-container": "#cad3ff",
-  "--color-secondary": "#4d5b94",
-  "--color-on-secondary": "#ffffff",
-  "--color-secondary-container": "#b0befe",
-  "--color-on-secondary-container": "#3d4c83",
-  "--color-tertiary": "#7f2500",
-  "--color-on-tertiary": "#ffffff",
-  "--color-tertiary-container": "#a73400",
-  "--color-on-tertiary-container": "#ffc9b7",
-  "--color-error": "#ba1a1a",
+const ERROR_LIGHT_VARS: Record<string, string> = {
+  "--color-error": "#b91c1c",
   "--color-on-error": "#ffffff",
-  "--color-error-container": "#ffdad6",
-  "--color-on-error-container": "#93000a",
-  "--color-background": "#faf8ff",
-  "--color-on-background": "#1a1b23",
-  "--color-surface": "#faf8ff",
-  "--color-surface-dim": "#d9d9e5",
-  "--color-surface-bright": "#faf8ff",
-  "--color-surface-container-lowest": "#ffffff",
-  "--color-surface-container-low": "#f3f2fe",
-  "--color-surface-container": "#ededf9",
-  "--color-surface-container-high": "#e8e7f3",
-  "--color-surface-container-highest": "#e2e1ed",
-  "--color-on-surface": "#1a1b23",
-  "--color-surface-variant": "#e0e1f4",
-  "--color-on-surface-variant": "#434655",
-  "--color-outline": "#747686",
-  "--color-outline-variant": "#c4c5d7",
-  "--color-inverse-surface": "#2e3039",
-  "--color-inverse-on-surface": "#f0f0fb",
-  "--color-inverse-primary": "#b7c4ff",
+  "--color-error-container": "#fee2e2",
+  "--color-on-error-container": "#7f1d1d",
+};
+
+const ERROR_DARK_VARS: Record<string, string> = {
+  "--color-error": "#fca5a5",
+  "--color-on-error": "#450a0a",
+  "--color-error-container": "#7f1d1d",
+  "--color-on-error-container": "#fee2e2",
+};
+
+/** Default color tokens (globals.css holds the same values; used when a palette is reset). */
+const ORIGINAL_LIGHT_VARS: Record<string, string> = {
+  ...colorVars(DEFAULT_LIGHT, false),
+  ...ERROR_LIGHT_VARS,
 };
 
 const ORIGINAL_DARK_VARS: Record<string, string> = {
-  "--color-primary": "#b7c4ff",
-  "--color-on-primary": "#002682",
-  "--color-primary-container": "#1d4ed8",
-  "--color-on-primary-container": "#cad3ff",
-  "--color-secondary": "#b7c4ff",
-  "--color-on-secondary": "#1d2c63",
-  "--color-secondary-container": "#35437b",
-  "--color-on-secondary-container": "#a4b2f1",
-  "--color-tertiary": "#ffb59c",
-  "--color-on-tertiary": "#5c1900",
-  "--color-tertiary-container": "#a73400",
-  "--color-on-tertiary-container": "#ffc9b7",
-  "--color-error": "#ffb4ab",
-  "--color-on-error": "#690005",
-  "--color-error-container": "#93000a",
-  "--color-on-error-container": "#ffdad6",
-  "--color-background": "#11131b",
-  "--color-on-background": "#e2e1ed",
-  "--color-surface": "#11131b",
-  "--color-surface-dim": "#11131b",
-  "--color-surface-bright": "#373942",
-  "--color-surface-container-lowest": "#0c0e16",
-  "--color-surface-container-low": "#1a1b23",
-  "--color-surface-container": "#1e1f27",
-  "--color-surface-container-high": "#282932",
-  "--color-surface-container-highest": "#33343d",
-  "--color-on-surface": "#e2e1ed",
-  "--color-surface-variant": "#434655",
-  "--color-on-surface-variant": "#c4c5d7",
-  "--color-outline": "#8e90a0",
-  "--color-outline-variant": "#434655",
-  "--color-inverse-surface": "#e2e1ed",
-  "--color-inverse-on-surface": "#2e3039",
-  "--color-inverse-primary": "#2151da",
+  ...colorVars(DEFAULT_DARK, true),
+  ...ERROR_DARK_VARS,
 };
 
 const RADIUS_SCALES: Record<SiteSettings["appearance"]["cornerStyle"], number> = {
@@ -774,8 +763,7 @@ export function buildThemeCss(
     "--radius-xl": `${24 * r}px`,
   };
   // An untouched palette keeps the exact hand-tuned colors from globals.css.
-  const same = (a: ColorSet, b: ColorSet) =>
-    (Object.keys(b) as (keyof ColorSet)[]).every((k) => a[k].toUpperCase() === b[k].toUpperCase());
+  const same = sameColors;
   // The live preview always sends colors, so a reset draft overrides published custom colors.
   const lightVars = same(appearance.light, DEFAULT_LIGHT)
     ? options.forceColors

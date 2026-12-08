@@ -8,6 +8,7 @@ import { RabbitMascot } from "@/components/mascot/RabbitMascot";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NavItemLink, isActiveLink } from "@/components/layout/NavItemLink";
+import { Icon } from "@/components/ui/Icon";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -54,9 +55,9 @@ export function SiteHeader() {
 
   const workspaceLabel =
     user?.role === "ADMIN"
-      ? "Admin Portal"
+      ? "Admin"
       : user?.role === "TRAINER"
-      ? "Trainer Portal"
+      ? "Trainer studio"
       : "Dashboard";
 
   if (pathname === "/signin" || pathname.startsWith("/preview/")) return null;
@@ -114,12 +115,10 @@ export function SiteHeader() {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            title={theme === "dark" ? "Light Mode" : "Dark Mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
             className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              {theme === "dark" ? "light_mode" : "dark_mode"}
-            </span>
+            <Icon name={theme === "dark" ? "light_mode" : "dark_mode"} className="text-[20px]" />
           </button>
           )}
 
@@ -130,9 +129,7 @@ export function SiteHeader() {
             aria-label={`Shopping cart with ${cart.length} items`}
             className="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              shopping_cart
-            </span>
+            <Icon name="shopping_cart" className="text-[20px]" />
             {cart.length > 0 && (
               <span
                 role="status"
@@ -147,16 +144,10 @@ export function SiteHeader() {
             <div className="flex items-center gap-2">
               <Link
                 href="/account"
-                title="Account & Orders"
+                title="Account and orders"
                 className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change"
               >
-                <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
-                  {user.role === "ADMIN"
-                    ? "admin_panel_settings"
-                    : user.role === "TRAINER"
-                    ? "co_present"
-                    : "person"}
-                </span>
+                <Icon name={user.role === "ADMIN" ? "admin_panel_settings" : user.role === "TRAINER" ? "co_present" : "person"} className="text-[18px] text-primary" />
                 <span className="font-label text-label-md max-w-[96px] xl:max-w-[120px] truncate">
                   {user.name.split(" ")[0]}
                 </span>
@@ -172,9 +163,7 @@ export function SiteHeader() {
                 title="Sign out"
                 className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change ease-state-change cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  logout
-                </span>
+                <Icon name="logout" className="text-[18px]" />
               </button>
             </div>
           ) : (
@@ -182,7 +171,7 @@ export function SiteHeader() {
               href="/signin"
               className="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change whitespace-nowrap"
             >
-              <span className="font-label text-label-lg">Sign In</span>
+              <span className="font-label text-label-lg">Sign in</span>
             </Link>
           )}
 
@@ -195,9 +184,7 @@ export function SiteHeader() {
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             className="inline-flex lg:hidden items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              {menuOpen ? "close" : "menu"}
-            </span>
+            <Icon name={menuOpen ? "close" : "menu"} className="text-[20px]" />
           </button>
         </div>
       </div>
@@ -223,9 +210,7 @@ export function SiteHeader() {
                     : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
                 }`}
               >
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  {link.icon || "link"}
-                </span>
+                <Icon name={link.icon || "link"} className="text-[20px]" />
                 <span>{link.label}</span>
               </NavItemLink>
             ))}
@@ -242,9 +227,6 @@ export function SiteHeader() {
                       : "text-primary hover:bg-surface-container-low"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    space_dashboard
-                  </span>
                   <span>{workspaceLabel}</span>
                 </Link>
                 <Link
@@ -256,9 +238,6 @@ export function SiteHeader() {
                       : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    verified_user
-                  </span>
                   <span>Account &amp; Orders</span>
                 </Link>
                 <button
@@ -270,10 +249,8 @@ export function SiteHeader() {
                   }}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg text-error hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change ease-state-change cursor-pointer text-left"
                 >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    logout
-                  </span>
-                  <span>Sign Out</span>
+                  <Icon name="logout" className="text-[20px]" />
+                  <span>Sign out</span>
                 </button>
               </>
             ) : (
@@ -284,10 +261,8 @@ export function SiteHeader() {
                   onClick={() => setMenuOpen(false)}
                   className="mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change"
                 >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    login
-                  </span>
-                  <span>Sign In</span>
+                  <Icon name="login" className="text-[18px]" />
+                  <span>Sign in</span>
                 </Link>
               </>
             )}

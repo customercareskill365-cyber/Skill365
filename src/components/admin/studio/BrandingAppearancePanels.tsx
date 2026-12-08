@@ -112,7 +112,7 @@ interface ColorPreset {
 }
 
 const PRESETS: ColorPreset[] = [
-  { name: "Royal Blue (original)", primary: "#0037B0", secondary: "#4D5B94", accent: "#A73400" },
+  { name: "Skill 365 blue (default)", primary: "#1F45B5", secondary: "#52525B", accent: "#C2410C" },
   { name: "Emerald", primary: "#047857", secondary: "#3F6B5E", accent: "#B45309" },
   { name: "Violet", primary: "#6D28D9", secondary: "#5B4B8A", accent: "#DB2777" },
   { name: "Sunset", primary: "#C2410C", secondary: "#7C4A3A", accent: "#0F766E" },

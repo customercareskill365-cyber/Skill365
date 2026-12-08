@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useApp, type CartItem } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
 import { BuyerDetailsFields, useBuyerDetails } from "@/components/checkout/BuyerDetailsFields";
+import { Icon } from "@/components/ui/Icon";
 
 interface DashboardOwnershipResponse {
   enrollments?: Array<{ course: { slug: string } }>;
@@ -157,10 +158,8 @@ export default function UnifiedCheckoutPage() {
           href="/"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          Back to Catalog
+          <Icon name="arrow_back" className="text-[18px]" />
+          Back to catalogue
         </Link>
       </div>
 
@@ -169,18 +168,16 @@ export default function UnifiedCheckoutPage() {
       </h1>
 
       {orderResult ? (
-        <div className="bg-surface-container-lowest border border-primary rounded-lg p-8 shadow-sm flex flex-col gap-5 max-w-2xl">
+        <div className="bg-surface-container-lowest border border-primary rounded-lg p-8 flex flex-col gap-5 max-w-2xl">
           <div className="flex items-center gap-3 text-primary">
             <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-low border border-outline-variant">
-              <span className="material-symbols-outlined text-[28px]" aria-hidden="true">
-                check_circle
-              </span>
+              <Icon name="check_circle" className="text-[28px]" />
             </span>
             <div>
               <h2 className="font-headline text-headline-md text-on-surface">
-                Order Confirmed
+                Order confirmed
               </h2>
-              <p className="font-mono text-mono-md text-primary">
+              <p className="font-body text-body-sm text-on-surface-variant">
                 {orderResult.orderNumber} · {formatPrice(orderResult.totalCents, true)}
               </p>
             </div>
@@ -193,24 +190,19 @@ export default function UnifiedCheckoutPage() {
               href="/dashboard"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                space_dashboard
-              </span>
               Go to Learning Dashboard
             </Link>
             <Link
               href="/"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low font-label text-label-lg"
             >
-              Continue Browsing
+              Continue browsing
             </Link>
           </div>
         </div>
       ) : cart.length === 0 ? (
         <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-10 text-center flex flex-col items-center gap-4">
-          <span className="material-symbols-outlined text-[36px] text-primary" aria-hidden="true">
-            shopping_cart
-          </span>
+          <Icon name="shopping_cart" className="text-[36px] text-primary" />
           <h2 className="font-headline text-headline-sm text-on-surface">Your cart is empty</h2>
           <p className="font-body text-body-md text-on-surface-variant max-w-md">
             Add recorded courses, digital templates, AI prompt libraries, bundles, or paid webinar seats from the catalog first.
@@ -219,12 +211,12 @@ export default function UnifiedCheckoutPage() {
             href="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
           >
-            Browse Catalog
+            Browse catalog
           </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4">
+          <div className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant">
               <h2 className="font-headline text-headline-sm text-on-surface">
                 Cart Items ({cart.length})
@@ -236,10 +228,8 @@ export default function UnifiedCheckoutPage() {
                   disabled={removingOwned}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-error-container text-on-error-container hover:opacity-90 font-label text-label-sm cursor-pointer disabled:opacity-60"
                 >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    delete_sweep
-                  </span>
-                  Remove Already-Owned Items
+                  <Icon name="delete_sweep" className="text-[16px]" />
+                  Remove items you already own
                 </button>
               )}
             </div>
@@ -249,9 +239,7 @@ export default function UnifiedCheckoutPage() {
                 role="alert"
                 className="p-3.5 rounded-md bg-error-container/70 border border-error/30 text-on-error-container flex items-start gap-2.5"
               >
-                <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
-                  warning
-                </span>
+                <Icon name="warning" className="text-[18px] shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1 font-body text-body-sm">
                   <span className="font-label text-label-md">
                     Duplicate purchase blocked
@@ -277,16 +265,18 @@ export default function UnifiedCheckoutPage() {
                   >
                     <div className="min-w-0 flex flex-col gap-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-label text-label-sm text-primary uppercase">
-                          {item.itemType}
-                          {item.licenseTier ? ` · ${item.licenseTier}` : ""}
+                        <span className="font-label text-label-sm text-on-surface-variant">
+                          {item.itemType === "COURSE"
+                            ? "Course"
+                            : item.itemType === "WEBINAR"
+                            ? "Live session"
+                            : item.licenseTier === "Team"
+                            ? "Team licence"
+                            : "Download"}
                         </span>
                         {owned && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary font-label text-[11px]">
-                            <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
-                              verified
-                            </span>
-                            Already Owned
+                            Already yours
                           </span>
                         )}
                       </div>
@@ -315,11 +305,11 @@ export default function UnifiedCheckoutPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-5">
+          <div className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between pb-3 border-b border-outline-variant">
-              <h2 className="font-headline text-headline-sm text-on-surface">Order Summary</h2>
+              <h2 className="font-headline text-headline-sm text-on-surface">Your order</h2>
               <span className="font-headline text-headline-md text-primary tabular-nums">
-                {formatPrice(totalCents, true)}
+                {formatPrice(totalCents)}
               </span>
             </div>
 
@@ -355,7 +345,7 @@ export default function UnifiedCheckoutPage() {
                   className="p-3 rounded bg-surface-container-low border border-outline-variant font-body text-body-sm text-on-surface-variant"
                 >
                   Checkout is disabled while your cart contains already-owned items. Use{" "}
-                  <strong className="text-on-surface">Remove Already-Owned Items</strong> to continue.
+                  <strong className="text-on-surface">Remove items you already own</strong> to continue.
                 </p>
               )}
 
@@ -364,11 +354,8 @@ export default function UnifiedCheckoutPage() {
                 disabled={submitting || hasDuplicateOwned || !user}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  lock
-                </span>
                 {submitting
-                  ? "Confirming Order..."
+                  ? "Confirming order…"
                   : hasDuplicateOwned
                   ? "Remove Already-Owned Items to Checkout"
                   : `Complete Purchase · ${formatPrice(totalCents)}`}

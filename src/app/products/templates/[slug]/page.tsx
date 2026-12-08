@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { safeJsonParse } from "@/lib/format";
 import { ProductLicenseCard } from "@/components/products/ProductLicenseCard";
+import { Icon } from "@/components/ui/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -50,16 +51,14 @@ export default async function TemplateDetailPage({
           href="/#products"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container transition-colors duration-state-change"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          <span>Back to Digital Products</span>
+          <Icon name="arrow_back" className="text-[18px]" />
+          <span>Back to templates</span>
         </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-7 flex flex-col gap-8">
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
             <div className="aspect-video w-full bg-surface-container-low border-b border-outline-variant overflow-hidden">
               <img
                 src={product.imageUrl || "/images/product-notion-os.png"}
@@ -70,10 +69,8 @@ export default async function TemplateDetailPage({
 
             <div className="p-6 sm:p-8 flex flex-col gap-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant">
-                  <span className="font-label text-label-md">Digital Template</span>
-                </span>
-                <span className="font-mono text-mono-md text-primary tabular-nums">
+                <span className="font-label text-label-md text-on-surface-variant">Template</span>
+                <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                   {product.subtitle}
                 </span>
               </div>
@@ -104,9 +101,9 @@ export default async function TemplateDetailPage({
           </section>
 
           {modules.length > 0 && (
-            <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+            <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
               <h2 className="font-headline text-headline-md text-on-surface">
-                Included Modules
+                Included modules
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {modules.map((mod) => (
@@ -115,9 +112,7 @@ export default async function TemplateDetailPage({
                     className="p-4 rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-2"
                   >
                     <div className="flex items-center gap-2 text-primary">
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                        {mod.icon}
-                      </span>
+                      <Icon name={mod.icon} className="text-[20px]" />
                       <h3 className="font-title text-title-md text-on-surface">
                         {mod.title}
                       </h3>
@@ -143,14 +138,13 @@ export default async function TemplateDetailPage({
             teamPriceCents: product.teamPriceCents,
             imageUrl: product.imageUrl,
           }}
-          soloLabel="Solo Creator License"
-          soloDescription="For 1 individual workspace with lifetime updates."
-          teamLabel="Team License (Up to 10)"
-          teamDescription="Share across your studio, ops team, or agency."
-          ctaPrefix="Get Template"
+          soloLabel="Personal licence"
+          soloDescription="For one person."
+          teamLabel="Team licence (up to 10 people)"
+          teamDescription="Share it inside your team or company."
+          ctaPrefix="Buy template"
           bullets={[
-            { icon: "bolt", text: "Immediate access after checkout" },
-            { icon: "verified_user", text: "30-day money-back guarantee" },
+            { icon: "", text: "Download right after purchase" },
           ]}
           alreadyOwned={Boolean(access)}
         />

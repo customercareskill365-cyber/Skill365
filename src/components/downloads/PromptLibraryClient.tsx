@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/providers/AppProviders";
 import { saveUrlsForOffline } from "@/components/pwa/PwaManager";
+import { Icon } from "@/components/ui/Icon";
 
 interface PromptItem {
   id: string;
@@ -83,10 +84,8 @@ export function PromptLibraryClient({
           href="/dashboard"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          Back to Learning Workspace
+          <Icon name="arrow_back" className="text-[18px]" />
+          Back to my learning
         </Link>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -95,31 +94,24 @@ export function PromptLibraryClient({
             onClick={handleSaveOffline}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface-container-low text-primary hover:border-primary font-label text-label-md cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {offlineSaved ? "offline_pin" : "download_for_offline"}
-            </span>
-            {offlineSaved ? "Saved Offline" : "Save Prompts Offline"}
+            <Icon name={offlineSaved ? "offline_pin" : "download_for_offline"} className="text-[18px]" />
+            {offlineSaved ? "Saved offline" : "Save prompts offline"}
           </button>
 
           <a
             href={`/api/downloads/${product.slug}`}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              download
-            </span>
-            Download Markdown Pack
+            <Icon name="download" className="text-[18px]" />
+            Download Markdown pack
           </a>
         </div>
       </div>
 
       {/* Header Card */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-4">
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant font-label text-label-md">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              terminal
-            </span>
+          <span className="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
             Unlocked Library · {licenseTier} License
           </span>
           <span className="font-mono text-mono-md text-primary tabular-nums">
@@ -136,12 +128,7 @@ export function PromptLibraryClient({
         {/* Search + Category Pills */}
         <div className="pt-4 border-t border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
-            <span
-              className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2"
-              aria-hidden="true"
-            >
-              search
-            </span>
+            <Icon name="search" className="text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
@@ -178,11 +165,11 @@ export function PromptLibraryClient({
         {filtered.map((p) => (
           <article
             key={p.id}
-            className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col justify-between gap-4"
+            className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4"
           >
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary border border-outline-variant font-label text-label-sm">
+                <span className="font-label text-label-sm text-on-surface-variant">
                   {p.category}
                 </span>
                 <span className="font-mono text-mono-md text-primary">{p.id}</span>
@@ -212,10 +199,8 @@ export function PromptLibraryClient({
                 onClick={() => handleCopy(p)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  {copiedId === p.id ? "check" : "content_copy"}
-                </span>
-                {copiedId === p.id ? "Copied!" : "Copy Full Prompt"}
+                <Icon name={copiedId === p.id ? "check" : "content_copy"} className="text-[16px]" />
+                {copiedId === p.id ? "Copied!" : "Copy full prompt"}
               </button>
             </div>
           </article>

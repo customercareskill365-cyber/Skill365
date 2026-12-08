@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useApp } from "@/components/providers/AppProviders";
 import { getVideoEmbed } from "@/lib/format";
 import { saveUrlsForOffline } from "@/components/pwa/PwaManager";
+import { Icon } from "@/components/ui/Icon";
 
 interface LessonQuestion {
   id: string;
@@ -205,7 +206,7 @@ export function LessonPlayerClient({
               className="text-primary font-label hover:underline"
             >
               {user?.role === "TRAINER" || user?.role === "ADMIN"
-                ? "Trainer Studio"
+                ? "Trainer studio"
                 : "Dashboard"}
             </Link>
             <span className="text-on-surface-variant">/</span>
@@ -227,10 +228,8 @@ export function LessonPlayerClient({
             onClick={handleSaveOffline}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-outline-variant bg-surface-container-low text-primary hover:border-primary font-label text-label-md cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {offlineSaved ? "offline_pin" : "download_for_offline"}
-            </span>
-            <span>{offlineSaved ? "Saved Offline" : "Save Offline"}</span>
+            <Icon name={offlineSaved ? "offline_pin" : "download_for_offline"} className="text-[18px]" />
+            <span>{offlineSaved ? "Saved offline" : "Save offline"}</span>
           </button>
 
           {certificateCode && (
@@ -238,10 +237,7 @@ export function LessonPlayerClient({
               href={`/certificates/${certificateCode}`}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                workspace_premium
-              </span>
-              View Certificate
+              View certificate
             </Link>
           )}
         </div>
@@ -251,14 +247,9 @@ export function LessonPlayerClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 flex flex-col gap-6">
           {/* Video / Lesson Stage */}
-          <div className="bg-dark-surface border border-dark-outline-variant rounded-lg overflow-hidden shadow-sm">
+          <div className="bg-dark-surface border border-dark-outline-variant rounded-lg overflow-hidden">
             {!canAccessLesson ? (
               <div className="aspect-video flex flex-col items-center justify-center p-8 text-center gap-4 text-white">
-                <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-dark-surface-high text-dark-primary">
-                  <span className="material-symbols-outlined text-[28px]" aria-hidden="true">
-                    lock
-                  </span>
-                </span>
                 <div className="max-w-md flex flex-col gap-1.5">
                   <h2 className="font-headline text-headline-sm">
                     Enroll to Unlock Full Lesson
@@ -288,10 +279,7 @@ export function LessonPlayerClient({
               <div className="relative aspect-video bg-gradient-to-br from-[#0C0E16] via-[#1A1B23] to-[#002682] p-6 sm:p-10 flex flex-col justify-between text-white">
                 <div className="flex items-center justify-between gap-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 font-label text-label-sm text-[#CAD3FF]">
-                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                      play_circle
-                    </span>
-                    Interactive HD Module Walkthrough
+                    Lesson video
                   </span>
                   <span className="font-mono text-mono-md text-[#CAD3FF] tabular-nums">
                     {activeLesson.duration}
@@ -320,10 +308,8 @@ export function LessonPlayerClient({
                     href={`/api/downloads/${course.slug}?lessonId=${activeLesson.id}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-white text-[#0037B0] font-label text-label-md hover:bg-[#CAD3FF]"
                   >
-                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                      download
-                    </span>
-                    Starter Worksheet
+                    <Icon name="download" className="text-[16px]" />
+                    Starter worksheet
                   </a>
                 </div>
               </div>
@@ -339,9 +325,7 @@ export function LessonPlayerClient({
                 onClick={() => prevLesson && setActiveLessonId(prevLesson.id)}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:border-primary font-label text-label-md disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  chevron_left
-                </span>
+                <Icon name="chevron_left" className="text-[18px]" />
                 Previous
               </button>
               <button
@@ -351,9 +335,7 @@ export function LessonPlayerClient({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:border-primary font-label text-label-md disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
                 Next
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  chevron_right
-                </span>
+                <Icon name="chevron_right" className="text-[18px]" />
               </button>
             </div>
 
@@ -368,28 +350,23 @@ export function LessonPlayerClient({
                     : "bg-primary text-on-primary hover:bg-primary-container"
                 }`}
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  {isCompleted ? "check_circle" : "radio_button_unchecked"}
-                </span>
+                <Icon name={isCompleted ? "check_circle" : "radio_button_unchecked"} className="text-[18px]" />
                 {toggling
                   ? "Saving..."
                   : isCompleted
                   ? "Completed"
-                  : "Mark Lesson Complete"}
+                  : "Mark lesson complete"}
               </button>
             )}
           </div>
 
           {/* Lesson Takeaways & Notes */}
           {canAccessLesson && (
-            <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+            <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6">
               {takeawaysList.length > 0 && (
                 <div className="p-4 rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-2.5">
                   <h3 className="font-title text-title-md text-on-surface flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
-                      checklist
-                    </span>
-                    Key Takeaways
+                    Key takeaways
                   </h3>
                   <ul className="flex flex-col gap-1.5">
                     {takeawaysList.map((item) => (
@@ -417,7 +394,7 @@ export function LessonPlayerClient({
           )}
 
           {/* Student Q&A Section */}
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
             <div className="flex items-center justify-between gap-4">
               <h3 className="font-headline text-headline-sm text-on-surface">
                 Student Q&amp;A ({lessonQuestions.length})
@@ -441,7 +418,7 @@ export function LessonPlayerClient({
                   disabled={postingQuestion || !questionText.trim()}
                   className="px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md cursor-pointer disabled:opacity-50"
                 >
-                  {postingQuestion ? "Posting..." : "Ask Trainer"}
+                  {postingQuestion ? "Posting..." : "Ask trainer"}
                 </button>
               </form>
             ) : (
@@ -468,8 +445,8 @@ export function LessonPlayerClient({
                       <span className="font-title text-title-md text-on-surface">
                         {q.author.name}
                       </span>
-                      <span className="font-label text-[11px] px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
-                        {q.answer ? "Answered" : "Pending Trainer Reply"}
+                      <span className="font-label text-[11px] text-on-surface-variant">
+                        {q.answer ? "Answered" : "Pending trainer reply"}
                       </span>
                     </div>
                     <p className="font-body text-body-md text-on-surface">{q.body}</p>
@@ -491,10 +468,10 @@ export function LessonPlayerClient({
         </div>
 
         {/* Right Sidebar: Course Progress & Syllabus */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
           <div className="p-5 bg-surface-container-low border-b border-outline-variant flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="font-title text-title-md text-on-surface">Course Syllabus</span>
+              <span className="font-title text-title-md text-on-surface">Course syllabus</span>
               <span className="font-mono text-mono-md text-primary tabular-nums">
                 {progressPercent}%
               </span>
@@ -514,9 +491,7 @@ export function LessonPlayerClient({
             {course.modules.map((mod) => (
               <div key={mod.id} className="flex flex-col">
                 <div className="px-4 py-3 bg-surface-container-low/60 font-title text-title-md text-on-surface flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
-                    {mod.icon}
-                  </span>
+                  <Icon name={mod.icon} className="text-[18px] text-primary" />
                   <span className="text-[14px]">{mod.title}</span>
                 </div>
                 <ul className="divide-y divide-outline-variant">

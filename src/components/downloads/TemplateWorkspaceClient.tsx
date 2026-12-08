@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/providers/AppProviders";
+import { Icon } from "@/components/ui/Icon";
 
 export function TemplateWorkspaceClient({
   product,
@@ -54,10 +55,8 @@ export function TemplateWorkspaceClient({
           href="/dashboard"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          Back to Learning Workspace
+          <Icon name="arrow_back" className="text-[18px]" />
+          Back to my learning
         </Link>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -69,25 +68,21 @@ export function TemplateWorkspaceClient({
             }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded border border-outline-variant bg-surface-container-low text-primary hover:border-primary font-label text-label-md cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {duplicated ? "check_circle" : "content_copy"}
-            </span>
-            {duplicated ? "Workspace Duplicated" : "Duplicate to Workspace"}
+            <Icon name={duplicated ? "check_circle" : "content_copy"} className="text-[18px]" />
+            {duplicated ? "Workspace duplicated" : "Duplicate to Workspace"}
           </button>
 
           <a
             href={`/api/downloads/${product.slug}`}
             className="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              download
-            </span>
-            Download Starter Kit
+            <Icon name="download" className="text-[18px]" />
+            Download starter kit
           </a>
         </div>
       </div>
 
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         <div className="lg:col-span-5 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant">
           <img
             src={product.imageUrl || "/images/product-notion-os.png"}
@@ -97,7 +92,7 @@ export function TemplateWorkspaceClient({
         </div>
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col gap-4 justify-center">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant font-label text-label-md">
+            <span className="font-label text-label-md text-on-surface-variant">
               Active {licenseTier} License
             </span>
             <span className="font-mono text-mono-md text-primary">{product.subtitle}</span>
@@ -111,7 +106,7 @@ export function TemplateWorkspaceClient({
         </div>
       </section>
 
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-headline text-headline-md text-on-surface">
             Included Modules &amp; Setup Checklist
@@ -141,9 +136,7 @@ export function TemplateWorkspaceClient({
                 />
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2 text-primary">
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      {mod.icon}
-                    </span>
+                    <Icon name={mod.icon} className="text-[18px]" />
                     <span className="font-title text-title-md text-on-surface">
                       {mod.title}
                     </span>

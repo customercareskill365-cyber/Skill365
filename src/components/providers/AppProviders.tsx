@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { UserRole } from "@prisma/client";
+import { Icon } from "@/components/ui/Icon";
 
 export interface AuthUser {
   id: string;
@@ -192,13 +193,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
               : "bg-inverse-surface text-inverse-on-surface border-outline-variant"
           }`}
         >
-          <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
-            {toastState.variant === "error"
-              ? "error"
-              : toastState.variant === "info"
-              ? "info"
-              : "check_circle"}
-          </span>
+          <Icon name={toastState.variant === "error" ? "error" : toastState.variant === "info" ? "info" : "check_circle"} className="text-[18px] shrink-0" />
           <span className="font-label text-label-md">{toastState.message}</span>
         </div>
       )}
