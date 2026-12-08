@@ -36,10 +36,13 @@ async function runSetup(): Promise<DbSetupResult> {
       result.tablesCreatedOrChecked++;
     }
 
-    // 2. Demo courses and accounts — only into an empty database.
+    // 2. Demo courses and accounts — only into an empty database, and never in
+    //    production unless LOAD_DEMO_DATA=true is set on purpose.
     result.step = "check users";
     result.users = await prisma.user.count();
-    if (result.users === 0) {
+    const demoAllowed =
+      process.env.NODE_ENV !== "production" || process.env.LOAD_DEMO_DATA === "true";
+    if (result.users === 0 && demoAllowed) {
       result.step = "load demo data";
       const { seedDemoData } = await import("../../prisma/seed");
       await seedDemoData();

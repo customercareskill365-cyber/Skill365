@@ -21,7 +21,7 @@ export function SiteFooter() {
     style === "brand"
       ? "bg-[var(--footer-bg)] dark:bg-[#0C0E16] text-white border-t border-transparent dark:border-outline-variant"
       : style === "dark"
-      ? "bg-[#11131B] text-white border-t border-[#282932]"
+      ? "bg-[#18181B] text-white border-t border-[#27272A]"
       : "bg-surface-container-low text-on-surface border-t border-outline-variant";
   const heading = onDark ? "text-white" : "text-on-surface";
   const muted = onDark ? "text-white/75" : "text-on-surface-variant";
@@ -30,8 +30,8 @@ export function SiteFooter() {
     : "text-on-surface-variant hover:text-primary";
   const divider = onDark ? "border-white/15" : "border-outline-variant";
   const chip = onDark
-    ? "bg-white/10 text-white hover:bg-white hover:text-[#11131B]"
-    : "bg-surface-container-lowest text-on-surface border border-outline-variant hover:border-primary hover:text-primary";
+    ? "text-white/75 hover:text-white"
+    : "text-on-surface-variant hover:text-primary";
 
   return (
     <footer
@@ -73,26 +73,24 @@ export function SiteFooter() {
 
           {socials.length > 0 && (
             <div className="md:col-span-4 flex flex-col gap-3">
-              <h3 className={`font-title text-title-md ${heading}`}>Connect With Us</h3>
-              <p className={`font-body text-body-sm ${muted}`}>
-                Questions about courses, team licenses, or custom bundles? Reach out directly:
-              </p>
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <h3 className={`font-title text-title-md ${heading}`}>Contact</h3>
+              <ul className="flex flex-col gap-2">
                 {socials.map((social) => (
+                  <li key={social.key}>
                   <a
-                    key={social.key}
                     href={social.href}
                     {...(social.key === "email"
                       ? {}
                       : { target: "_blank", rel: "noopener noreferrer" })}
                     aria-label={`${branding.siteName} on ${SOCIAL_LABELS[social.key]}`}
-                    className={`inline-flex items-center gap-2 px-3 py-2 rounded transition-colors duration-state-change ease-state-change ${chip}`}
+                    className={`inline-flex items-center gap-2 font-body text-body-md transition-colors duration-state-change ease-state-change ${chip}`}
                   >
                     <SocialIcon name={social.key} />
-                    <span className="font-label text-label-md">{SOCIAL_LABELS[social.key]}</span>
+                    <span>{SOCIAL_LABELS[social.key]}</span>
                   </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
         </div>

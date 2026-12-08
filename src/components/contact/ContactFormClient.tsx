@@ -8,8 +8,14 @@ interface ContactSuccess {
   message: string;
 }
 
-export function ContactFormClient({ topics }: { topics: string[] }) {
-  const CONTACT_TOPICS = topics.length > 0 ? topics : ["General Question"];
+export function ContactFormClient({
+  topics,
+  responseTime = "",
+}: {
+  topics: string[];
+  responseTime?: string;
+}) {
+  const CONTACT_TOPICS = topics.length > 0 ? topics : ["General question"];
   const { user, showToast } = useApp();
 
   const [name, setName] = useState("");
@@ -61,7 +67,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
         message: data.message,
       });
       setMessage("");
-      showToast(`Message received · Ticket ${data.ticketId}`);
+      showToast("Message sent");
     } catch {
       setError("Network error while sending your message. Please try again.");
     } finally {
@@ -81,17 +87,12 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
       <section
         role="status"
         aria-live="polite"
-        className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-6"
+        className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6"
       >
         <div className="flex items-start gap-4">
-          <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-low border border-outline-variant text-primary shrink-0">
-            <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
-              check_circle
-            </span>
-          </span>
           <div className="flex flex-col gap-1.5">
             <h2 className="font-headline text-headline-md text-on-surface">
-              Message Received
+              Message sent
             </h2>
             <p className="font-body text-body-lg text-on-surface-variant text-pretty">
               {success.message}
@@ -101,19 +102,14 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
 
         <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <span className="font-label text-label-sm text-on-surface-variant uppercase">
-              Support Ticket ID
+            <span className="font-label text-label-sm text-on-surface-variant">
+              Reference number
             </span>
             <span className="font-mono text-mono-md font-semibold text-primary tabular-nums">
               {success.ticketId}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary">
-            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-              schedule
-            </span>
-            Reply &lt; 24 hours
-          </span>
+
         </div>
 
         <div>
@@ -122,10 +118,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
             onClick={handleReset}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 font-label text-label-lg transition-colors duration-state-change ease-state-change cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              edit_note
-            </span>
-            <span>Send Another Message</span>
+            <span>Send another message</span>
           </button>
         </div>
       </section>
@@ -133,24 +126,14 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
   }
 
   return (
-    <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5 pb-4 border-b border-outline-variant">
-        <h2 className="font-headline text-headline-md text-on-surface">
-          Send Us a Message
-        </h2>
-        <p className="font-body text-body-md text-on-surface-variant">
-          Tell us what you are building or learning and our team will follow up within 24 hours.
-        </p>
-      </div>
+    <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6">
+      <h2 className="font-headline text-headline-md text-on-surface">Send a message</h2>
 
       {error && (
         <div
           role="alert"
           className="p-3.5 rounded bg-error-container text-on-error-container font-body text-body-sm flex items-start gap-2"
         >
-          <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
-            error
-          </span>
           <span>{error}</span>
         </div>
       )}
@@ -162,7 +145,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
               htmlFor="contact-name"
               className="font-label text-label-md text-on-surface"
             >
-              Full Name
+              Name
             </label>
             <input
               id="contact-name"
@@ -172,7 +155,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
               minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Jordan Taylor"
+              placeholder="Your name"
               className="w-full px-3.5 py-2.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -182,7 +165,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
               htmlFor="contact-email"
               className="font-label text-label-md text-on-surface"
             >
-              Email Address
+              Email
             </label>
             <input
               id="contact-email"
@@ -191,7 +174,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="jordan@company.com"
+              placeholder="you@email.com"
               className="w-full px-3.5 py-2.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -235,14 +218,14 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
             minLength={5}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Share your questions about courses, team seats, custom bundles, or account access..."
+            placeholder="How can we help?"
             className="w-full px-3.5 py-2.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
 
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <span className="font-body text-body-sm text-on-surface-variant">
-            Typical response time: under 24 hours
+            {responseTime ? `We usually reply within ${responseTime}.` : "We reply by email."}
           </span>
           <button
             type="submit"
@@ -250,10 +233,7 @@ export function ContactFormClient({ topics }: { topics: string[] }) {
             aria-busy={submitting}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 font-label text-label-lg transition-colors duration-state-change ease-state-change cursor-pointer disabled:opacity-60"
           >
-            <span>{submitting ? "Sending Message..." : "Send Message"}</span>
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {submitting ? "hourglass_top" : "send"}
-            </span>
+            <span>{submitting ? "Sending…" : "Send message"}</span>
           </button>
         </div>
       </form>

@@ -74,9 +74,9 @@ function getProductHref(product: HomeProduct): string {
 }
 
 function getProductButtonLabel(kind: ProductKind): string {
-  if (kind === "TEMPLATE") return "Get Template";
-  if (kind === "PROMPT_LIBRARY") return "Get Prompts";
-  return "Get Bundle";
+  if (kind === "TEMPLATE") return "Buy template";
+  if (kind === "PROMPT_LIBRARY") return "Buy prompts";
+  return "Buy bundle";
 }
 
 export function CatalogShowcase({
@@ -120,7 +120,7 @@ export function CatalogShowcase({
         method: "POST",
       });
       if (res.ok) {
-        showToast("Seat confirmed! Opening waiting room...");
+        showToast("Seat confirmed. Opening the waiting room…");
         router.push(`/webinars/${webinar.slug}`);
       } else {
         showToast("Could not reserve seat right now");
@@ -144,17 +144,7 @@ export function CatalogShowcase({
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-6 flex flex-col gap-6">
                 {text(data.badge) && (
-                <div>
-                  <span
-                    role="status"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant"
-                  >
-                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                      verified
-                    </span>
-                    <span className="font-label text-label-md">{text(data.badge)}</span>
-                  </span>
-                </div>
+                <p className="font-label text-label-lg text-primary">{text(data.badge)}</p>
                 )}
 
                 <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
@@ -172,16 +162,13 @@ export function CatalogShowcase({
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="font-label text-label-lg">{text(data.primaryLabel)}</span>
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      arrow_forward
-                    </span>
                   </a>
                   )}
 
                   {text(data.secondaryLabel) && (
                   <a
                     href={text(data.secondaryHref) || "#products"}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container-lowest text-on-surface border border-outline hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="font-label text-label-lg">{text(data.secondaryLabel)}</span>
                   </a>
@@ -192,7 +179,7 @@ export function CatalogShowcase({
                 <div className="pt-4 border-t border-outline-variant grid grid-cols-3 gap-6">
                   {stats.map((stat, index) => (
                   <div key={index} className="flex flex-col">
-                    <span className="font-headline text-headline-sm text-primary tabular-nums">
+                    <span className="font-headline text-headline-sm text-on-surface tabular-nums">
                       {stat.value}
                     </span>
                     <span className="font-body text-body-sm text-on-surface-variant">
@@ -205,20 +192,15 @@ export function CatalogShowcase({
               </div>
 
               <div className="lg:col-span-6">
-                <div className="bg-surface-container-low border border-outline-variant rounded-xl p-3 shadow-sm">
+                <div>
                   <img
                     src={text(data.imageUrl) || "/images/hero-learning.jpg"}
                     alt={text(data.imageAlt)}
-                    className="w-full aspect-video object-cover rounded-lg"
+                    className="w-full aspect-video object-cover rounded-lg border border-outline-variant"
                   />
                   {(text(data.cardTitle) || text(data.cardSubtitle)) && (
-                  <div className="mt-3 px-3 py-2 bg-surface-container-lowest rounded-md border border-outline-variant flex items-center justify-between gap-4">
+                  <div className="mt-3 flex items-baseline justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-low text-primary">
-                        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                          play_circle
-                        </span>
-                      </span>
                       <div className="flex flex-col">
                         <span className="font-title text-title-md text-on-surface">
                           {text(data.cardTitle)}
@@ -228,7 +210,7 @@ export function CatalogShowcase({
                         </span>
                       </div>
                     </div>
-                    <span className="font-mono text-mono-md text-primary tabular-nums">{text(data.cardTag)}</span>
+                    <span className="font-body text-body-sm text-on-surface-variant tabular-nums">{text(data.cardTag)}</span>
                   </div>
                   )}
                 </div>
@@ -238,6 +220,8 @@ export function CatalogShowcase({
         );
       }
       case "courses":
+        // An empty section reads as an unfinished template, so it stays hidden until a course is published.
+        if (courses.length === 0) return null;
         return (
           <section id="courses" className={`${bg} border-b border-outline-variant`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -252,75 +236,45 @@ export function CatalogShowcase({
                 </div>
                 <Link
                   href={user ? "/dashboard" : "/signin"}
-                  className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline underline-offset-4"
+                  className="font-label text-label-lg text-primary hover:underline underline-offset-4"
                 >
-                  <span>{user ? "Open my learning workspace" : "Sign in to your account"}</span>
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    arrow_forward
-                  </span>
+                  {user ? "Go to my courses" : "Sign in"}
                 </Link>
               </div>
 
-              {courses.length === 0 && (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-lg border border-dashed border-outline-variant bg-surface-container-lowest">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">
-                      schedule
-                    </span>
-                    <p className="font-body text-body-md text-on-surface-variant">New courses are coming soon.</p>
-                  </div>
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline underline-offset-4 shrink-0"
-                  >
-                    Get notified
-                  </Link>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              <div className="flex flex-col divide-y divide-outline-variant border-y border-outline-variant">
                 {courses.map((course) => (
                   <article
                     key={course.id}
-                    className="h-full flex flex-col justify-between bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm hover:border-primary transition-colors duration-state-change ease-state-change"
+                    className="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
                   >
-                    <div>
-                      <Link
-                        href={`/courses/${course.slug}`}
-                        className="block aspect-video w-full bg-surface-container-low overflow-hidden border-b border-outline-variant"
-                      >
-                        <img
-                          src={course.imageUrl}
-                          alt={course.title}
-                          className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-state-change"
-                        />
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      className="md:col-span-4 block aspect-video w-full bg-surface-container-low overflow-hidden rounded-md border border-outline-variant"
+                    >
+                      <img
+                        src={course.imageUrl}
+                        alt={course.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </Link>
+                    <div className="md:col-span-5 flex flex-col gap-2">
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        {course.category} · {course.level} · {course.lessonCountLabel}
+                      </p>
+                      <Link href={`/courses/${course.slug}`} className="hover:text-primary">
+                        <h3 className="font-headline text-headline-sm text-on-surface text-balance">
+                          {course.title}
+                        </h3>
                       </Link>
-                      <div className="p-6 flex flex-col gap-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant">
-                            <span className="font-label text-label-md">{course.category}</span>
-                          </span>
-                          <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                            {course.lessonCountLabel}
-                          </span>
-                        </div>
-                        <header className="flex flex-col gap-1">
-                          <Link href={`/courses/${course.slug}`} className="hover:text-primary">
-                            <h3 className="font-title text-title-lg text-on-surface">
-                              {course.title}
-                            </h3>
-                          </Link>
-                          <p className="font-body text-body-sm text-on-surface-variant">
-                            By {course.instructor.name} · {course.level}
-                          </p>
-                        </header>
-                        <p className="font-body text-body-md text-on-surface-variant text-pretty">
-                          {course.description}
-                        </p>
-                      </div>
+                      <p className="font-body text-body-md text-on-surface-variant text-pretty">
+                        {course.description}
+                      </p>
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        Taught by {course.instructor.name}
+                      </p>
                     </div>
-
-                    <footer className="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-4">
+                    <div className="md:col-span-3 flex md:flex-col md:items-end items-center justify-between gap-3">
                       <span className="font-title text-title-lg text-on-surface tabular-nums">
                         {formatPrice(course.priceCents)}
                       </span>
@@ -338,20 +292,18 @@ export function CatalogShowcase({
                             })
                           }
                           aria-label={`Add ${course.title} to cart`}
-                          className="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:border-primary cursor-pointer"
+                          className="px-3 py-2 rounded text-on-surface border border-outline hover:bg-surface-container-low font-label text-label-md cursor-pointer"
                         >
-                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                            add_shopping_cart
-                          </span>
+                          Add to cart
                         </button>
                         <Link
                           href={`/courses/${course.slug}`}
                           className="inline-flex items-center justify-center px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg transition-colors duration-state-change"
                         >
-                          Enroll in Course
+                          View course
                         </Link>
                       </div>
-                    </footer>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -359,6 +311,7 @@ export function CatalogShowcase({
           </section>
         );
       case "products":
+        if (products.length === 0) return null;
         return (
           <section id="products" className={`${bg} border-b border-outline-variant`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -375,11 +328,11 @@ export function CatalogShowcase({
                 <div
                   role="tablist"
                   aria-label="Digital product categories"
-                  className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-lg bg-surface-container-low border border-outline-variant"
+                  className="inline-flex flex-wrap items-center gap-1 border-b border-outline-variant"
                 >
                   {(
                     [
-                      { id: "ALL", label: "All Products" },
+                      { id: "ALL", label: "All" },
                       { id: "TEMPLATE", label: "Templates" },
                       { id: "PROMPT_LIBRARY", label: "Prompts" },
                       { id: "BUNDLE", label: "Bundles" },
@@ -393,10 +346,10 @@ export function CatalogShowcase({
                         type="button"
                         aria-selected={selected}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`px-4 py-2 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change cursor-pointer ${
+                        className={`px-3 py-2 -mb-px border-b-2 font-label text-label-lg transition-colors duration-state-change ease-state-change cursor-pointer ${
                           selected
-                            ? "bg-primary text-on-primary"
-                            : "text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest"
+                            ? "border-primary text-on-surface"
+                            : "border-transparent text-on-surface-variant hover:text-on-surface"
                         }`}
                       >
                         {tab.label}
@@ -413,33 +366,18 @@ export function CatalogShowcase({
                   return (
                     <article
                       key={product.id}
-                      className="h-full flex flex-col justify-between bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm hover:border-primary transition-colors duration-state-change ease-state-change"
+                      className="h-full flex flex-col justify-between bg-surface-container-lowest border border-outline-variant rounded-lg p-6 hover:border-outline transition-colors duration-state-change ease-state-change"
                     >
                       <div className="flex flex-col gap-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center justify-center w-10 h-10 rounded-md ${
-                              isBundle
-                                ? "bg-tertiary-container text-on-tertiary-container"
-                                : "bg-surface-container-low text-primary"
-                            }`}
-                          >
-                            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                              {product.icon}
-                            </span>
-                          </span>
-                          <span
-                            className={`inline-flex items-center px-3 py-1 rounded-full border ${
-                              isBundle
-                                ? "bg-tertiary text-on-tertiary border-transparent"
-                                : "bg-surface-container-low text-primary border-outline-variant"
-                            }`}
-                          >
-                            <span className="font-label text-label-md">{product.badge}</span>
-                          </span>
-                        </div>
+                        <p
+                          className={`font-label text-label-md ${
+                            isBundle ? "text-tertiary" : "text-on-surface-variant"
+                          }`}
+                        >
+                          {product.badge}
+                        </p>
 
-                        <header className="flex flex-col gap-1 pt-1">
+                        <header className="flex flex-col gap-1">
                           <Link href={detailHref} className="hover:text-primary">
                             <h3 className="font-title text-title-lg text-on-surface">
                               {product.title}
@@ -470,7 +408,7 @@ export function CatalogShowcase({
                         <div className="flex items-center gap-2">
                           <Link
                             href={detailHref}
-                            className="px-2.5 py-2 rounded font-label text-label-md text-primary hover:bg-surface-container-low"
+                            className="px-2.5 py-2 rounded font-label text-label-md text-on-surface-variant hover:text-on-surface"
                           >
                             Details
                           </Link>
@@ -489,9 +427,6 @@ export function CatalogShowcase({
                             }
                             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg transition-colors duration-state-change cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                              shopping_bag
-                            </span>
                             <span>{getProductButtonLabel(product.kind)}</span>
                           </button>
                         </div>
@@ -504,6 +439,7 @@ export function CatalogShowcase({
           </section>
         );
       case "webinars":
+        if (webinars.length === 0) return null;
         return (
           <section id="webinars" className={`${bg} border-b border-outline-variant`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -518,22 +454,6 @@ export function CatalogShowcase({
                 </div>
               </div>
 
-              {webinars.length === 0 && (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-lg border border-dashed border-outline-variant bg-surface-container-lowest">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">
-                      event_upcoming
-                    </span>
-                    <p className="font-body text-body-md text-on-surface-variant">No live webinars are scheduled right now. New sessions are coming soon.</p>
-                  </div>
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline underline-offset-4 shrink-0"
-                  >
-                    Get notified
-                  </Link>
-                </div>
-              )}
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                 {webinars.map((webinar) => {
@@ -541,27 +461,20 @@ export function CatalogShowcase({
                   return (
                     <article
                       key={webinar.id}
-                      className="h-full flex flex-col justify-between bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm hover:border-primary transition-colors duration-state-change ease-state-change"
+                      className="h-full flex flex-col justify-between bg-surface-container-lowest border border-outline-variant rounded-lg p-6 hover:border-outline transition-colors duration-state-change ease-state-change"
                     >
                       <div className="flex flex-col gap-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${
-                              webinar.priceCents === 0
-                                ? "bg-tertiary text-on-tertiary"
-                                : "bg-surface-container-low text-primary border border-outline-variant"
+                            className={`font-label text-label-md ${
+                              webinar.priceCents === 0 ? "text-tertiary" : "text-on-surface-variant"
                             }`}
                           >
-                            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                              {webinar.icon}
-                            </span>
-                            <span className="font-label text-label-md">
-                              {webinar.priceCents === 0
-                                ? `Live Session · ${seatsLeft} Seats Left`
-                                : webinar.badge}
-                            </span>
+                            {webinar.priceCents === 0
+                              ? `Free live session · ${seatsLeft} seats left`
+                              : webinar.badge}
                           </span>
-                          <span className="font-mono text-mono-md text-primary tabular-nums">
+                          <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                             {webinar.dateLabel}
                           </span>
                         </div>
@@ -590,7 +503,7 @@ export function CatalogShowcase({
                               {webinar.host.name}
                             </span>
                             <span className="font-body text-body-sm text-on-surface-variant">
-                              {webinar.host.title || "Lead Instructor"}
+                              {webinar.host.title || "Instructor"}
                             </span>
                           </div>
                         </div>
@@ -605,7 +518,7 @@ export function CatalogShowcase({
                             onClick={() => handleReserveWebinar(webinar)}
                             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg transition-colors duration-state-change cursor-pointer disabled:opacity-60"
                           >
-                            {reservingSlug === webinar.slug ? "Reserving..." : "Reserve Seat"}
+                            {reservingSlug === webinar.slug ? "Reserving…" : "Reserve a seat"}
                           </button>
                         </div>
                       </footer>

@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/auth";
 import { safeJsonParse } from "@/lib/format";
 import { ProductLicenseCard } from "@/components/products/ProductLicenseCard";
 import { SamplePromptCard } from "@/components/products/SamplePromptCard";
+import { Icon } from "@/components/ui/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -60,21 +61,19 @@ export default async function PromptLibraryDetailPage({
           href="/#products"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container transition-colors duration-state-change"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          <span>Back to Digital Products</span>
+          <Icon name="arrow_back" className="text-[18px]" />
+          <span>Back to templates</span>
         </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-7 flex flex-col gap-8">
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant">
-                <span className="font-label text-label-md">Prompt Library</span>
+              <span className="inline-flex items-center gap-1.5 text-on-surface-variant">
+                <span className="font-label text-label-md">Prompt library</span>
               </span>
-              <span className="font-mono text-mono-md text-primary tabular-nums">
+              <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                 {product.subtitle}
               </span>
             </div>
@@ -120,14 +119,13 @@ export default async function PromptLibraryDetailPage({
             teamPriceCents: product.teamPriceCents,
             imageUrl: product.imageUrl,
           }}
-          soloLabel="Individual License"
-          soloDescription="Full library + quarterly prompt updates."
-          teamLabel="Team Seat Pack (15 Users)"
-          teamDescription="Shared internal prompt wiki for your team."
-          ctaPrefix="Get Prompt Library"
+          soloLabel="Personal licence"
+          soloDescription="The full library, for one person."
+          teamLabel="Team licence"
+          teamDescription="Share the library inside your team."
+          ctaPrefix="Buy prompts"
           bullets={[
-            { icon: "check_circle", text: "Works with ChatGPT, Claude & Gemini" },
-            { icon: "verified_user", text: "30-day money-back guarantee" },
+            { icon: "", text: "Works with ChatGPT, Claude and Gemini" },
           ]}
           alreadyOwned={Boolean(access)}
         />

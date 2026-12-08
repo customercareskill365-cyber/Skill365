@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
+import { Icon } from "@/components/ui/Icon";
 
 type RoleTab = "LEARNER" | "TRAINER" | "ADMIN";
 
@@ -25,7 +26,7 @@ const ROLE_CONFIG: Record<
     icon: "person",
     subtitle: "Access your enrolled courses, digital downloads, and live webinar seats.",
     placeholder: "you@example.com",
-    cta: "Sign In",
+    cta: "Sign in",
   },
   TRAINER: {
     label: "Trainer",
@@ -196,18 +197,14 @@ export default function SignInPage() {
               aria-label="Toggle theme"
               className="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                {theme === "dark" ? "light_mode" : "dark_mode"}
-              </span>
+              <Icon name={theme === "dark" ? "light_mode" : "dark_mode"} className="text-[18px]" />
             </button>
             )}
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:text-primary-container"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                arrow_back
-              </span>
+              <Icon name="arrow_back" className="text-[18px]" />
               <span>Back to Home</span>
             </Link>
           </div>
@@ -216,10 +213,10 @@ export default function SignInPage() {
 
       <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10">
         <div className="w-full max-w-md flex flex-col gap-5">
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 flex flex-col gap-6">
             <div className="flex flex-col gap-1.5 text-center">
               <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
-                {mode === "signup" ? "Create Learner Account" : `Sign in to ${siteName}`}
+                {mode === "signup" ? "Create an account" : `Sign in to ${siteName}`}
               </h1>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
                 {mode === "signup"
@@ -244,7 +241,7 @@ export default function SignInPage() {
                     htmlFor="signup-name"
                     className="font-label text-label-md text-on-surface"
                   >
-                    Full Name
+                    Full name
                   </label>
                   <input
                     id="signup-name"
@@ -252,7 +249,7 @@ export default function SignInPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Jordan Taylor"
+                    placeholder="Your name"
                     className="w-full px-3.5 py-2.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
                   />
                 </div>
@@ -263,7 +260,7 @@ export default function SignInPage() {
                   htmlFor="signin-email"
                   className="font-label text-label-md text-on-surface"
                 >
-                  Email Address
+                  Email address
                 </label>
                 <input
                   id="signin-email"
@@ -317,9 +314,7 @@ export default function SignInPage() {
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-primary cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      {showPassword ? "visibility_off" : "visibility"}
-                    </span>
+                    <Icon name={showPassword ? "visibility_off" : "visibility"} className="text-[18px]" />
                   </button>
                 </div>
               </div>
@@ -347,11 +342,8 @@ export default function SignInPage() {
                   {submitting
                     ? "Authenticating..."
                     : mode === "signup"
-                    ? "Create Learner Account"
+                    ? "Create an account"
                     : cfg.cta}
-                </span>
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  arrow_forward
                 </span>
               </button>
 
@@ -360,9 +352,7 @@ export default function SignInPage() {
                   role="status"
                   className="p-3 rounded-md bg-surface-container-low border border-primary flex items-center gap-2 text-primary font-body text-body-sm"
                 >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    check_circle
-                  </span>
+                  <Icon name="check_circle" className="text-[18px]" />
                   <span>{feedback}</span>
                 </div>
               )}
@@ -430,16 +420,14 @@ export default function SignInPage() {
           <div className="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-xl flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h2 className="font-headline text-headline-sm text-on-surface">
-                Reset Password
+                Reset password
               </h2>
               <button
                 type="button"
                 onClick={() => setForgotOpen(false)}
                 className="text-on-surface-variant hover:text-primary cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  close
-                </span>
+                <Icon name="close" className="text-[20px]" />
               </button>
             </div>
             <p className="font-body text-body-md text-on-surface-variant">
@@ -475,7 +463,7 @@ export default function SignInPage() {
                 disabled={forgotSubmitting}
                 className="py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-60"
               >
-                {forgotSubmitting ? "Sending..." : "Send Reset Link"}
+                {forgotSubmitting ? "Sending..." : "Send reset link"}
               </button>
             </form>
           </div>

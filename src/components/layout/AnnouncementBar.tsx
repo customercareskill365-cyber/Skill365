@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import { Icon } from "@/components/ui/Icon";
 
 const DISMISS_KEY = "skill365_announcement_dismissed";
 
@@ -68,9 +69,7 @@ export function AnnouncementBar() {
             }}
             className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded hover:bg-black/10 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              close
-            </span>
+            <Icon name="close" className="text-[18px]" />
           </button>
         )}
       </div>

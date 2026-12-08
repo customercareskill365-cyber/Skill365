@@ -47,7 +47,7 @@ Open `http://localhost:3000`.
 
 ### Demo Accounts
 
-All seeded accounts share the password **`Skill365!2026`**:
+For local development only. The demo data never loads in production (unless `LOAD_DEMO_DATA=true` is set), and these accounts should never exist on the live site. All seeded accounts share the password **`Skill365!2026`**:
 
 | Role | Name | Email | Portal |
 | --- | --- | --- | --- |

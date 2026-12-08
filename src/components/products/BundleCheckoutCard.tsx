@@ -28,11 +28,11 @@ export function BundleCheckoutCard({
 
   return (
     <aside className="lg:col-span-5 lg:sticky lg:top-24">
-      <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+      <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6">
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-outline-variant">
           <div>
             <h2 className="font-headline text-headline-sm text-on-surface">
-              {alreadyOwned ? "Bundle Unlocked" : "Bundle Price"}
+              {alreadyOwned ? "You own this bundle" : "Price"}
             </h2>
             {bundle.savingsBadge && (
               <p className="font-label text-label-md text-tertiary">{bundle.savingsBadge}</p>
@@ -53,9 +53,7 @@ export function BundleCheckoutCard({
         <ul className="flex flex-col gap-3">
           {highlights.map((h) => (
             <li key={h} className="flex items-start gap-2.5 text-body-md text-on-surface-variant">
-              <span className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5" aria-hidden="true">
-                check_circle
-              </span>
+              <span aria-hidden="true" className="text-on-surface-variant">–</span>
               <span>{h}</span>
             </li>
           ))}
@@ -66,9 +64,6 @@ export function BundleCheckoutCard({
             href="/dashboard"
             className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              space_dashboard
-            </span>
             Open Included Courses &amp; Downloads
           </Link>
         ) : (
@@ -89,10 +84,7 @@ export function BundleCheckoutCard({
               }}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                shopping_bag
-              </span>
-              Get Complete Bundle · {formatPrice(bundle.priceCents)}
+              Buy bundle · {formatPrice(bundle.priceCents)}
             </button>
             <button
               type="button"
@@ -110,15 +102,11 @@ export function BundleCheckoutCard({
               }}
               className="w-full py-2.5 rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low font-label text-label-md cursor-pointer"
             >
-              Add Bundle to Cart
+              Add to cart
             </button>
           </div>
         )}
 
-        <div className="pt-4 border-t border-outline-variant flex items-center justify-between text-body-sm text-on-surface-variant">
-          <span>30-day money-back guarantee</span>
-          <span>Secure checkout</span>
-        </div>
       </div>
     </aside>
   );

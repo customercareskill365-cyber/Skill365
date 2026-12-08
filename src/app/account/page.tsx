@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ItemType, UserRole } from "@prisma/client";
 import { useApp } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+import { Icon } from "@/components/ui/Icon";
 
 interface OrderItemRecord {
   id: string;
@@ -63,24 +64,24 @@ function getPortalMeta(role: UserRole): {
   if (role === "ADMIN") {
     return {
       href: "/admin",
-      label: "Open Admin Portal",
+      label: "Open Admin",
       icon: "admin_panel_settings",
-      badge: "Platform Admin",
+      badge: "Admin account",
     };
   }
   if (role === "TRAINER") {
     return {
       href: "/trainer",
-      label: "Open Trainer Studio",
+      label: "Open trainer studio",
       icon: "co_present",
-      badge: "Trainer Account",
+      badge: "Trainer account",
     };
   }
   return {
     href: "/dashboard",
-    label: "Open Learning Dashboard",
+    label: "Open my learning",
     icon: "space_dashboard",
-    badge: "Learner Account",
+    badge: "Learner account",
   };
 }
 
@@ -246,12 +247,10 @@ export default function AccountPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 flex flex-col gap-8 w-full">
       {/* Header + Quick Portal Switch & Sign Out */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <span className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              {portal.icon}
-            </span>
+          <span className="self-start inline-flex items-center gap-1.5 text-on-surface-variant">
+            <Icon name={portal.icon} className="text-[16px]" />
             <span className="font-label text-label-md">{portal.badge}</span>
           </span>
           <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
@@ -267,9 +266,7 @@ export default function AccountPage() {
             href={portal.href}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md transition-colors duration-state-change"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {portal.icon}
-            </span>
+            <Icon name={portal.icon} className="text-[18px]" />
             <span>{portal.label}</span>
           </Link>
 
@@ -279,13 +276,13 @@ export default function AccountPage() {
                 href="/trainer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md"
               >
-                Trainer Studio
+                Trainer studio
               </Link>
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md"
               >
-                Learning Dashboard
+                My learning
               </Link>
             </>
           )}
@@ -295,7 +292,7 @@ export default function AccountPage() {
               href="/dashboard"
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md"
             >
-              Learning Dashboard
+              My learning
             </Link>
           )}
 
@@ -304,10 +301,8 @@ export default function AccountPage() {
             onClick={handleSignOut}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-error border border-outline-variant hover:bg-error-container hover:text-on-error-container hover:border-error/40 font-label text-label-md transition-colors duration-state-change cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              logout
-            </span>
-            <span>Sign Out</span>
+            <Icon name="logout" className="text-[18px]" />
+            <span>Sign out</span>
           </button>
         </div>
       </section>
@@ -315,17 +310,17 @@ export default function AccountPage() {
       {/* Profile Settings & Password Update Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Profile Settings Form */}
-        <section className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+        <section className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4 pb-3 border-b border-outline-variant">
             <div>
               <h2 className="font-headline text-headline-sm text-on-surface">
-                Profile Settings
+                Profile settings
               </h2>
               <p className="font-body text-body-sm text-on-surface-variant">
                 Update how your name and title appear on certificates and Q&amp;A threads.
               </p>
             </div>
-            <span className="font-mono text-mono-md text-primary uppercase">
+            <span className="font-body text-body-sm text-on-surface-variant uppercase">
               {account.user.role}
             </span>
           </div>
@@ -344,9 +339,7 @@ export default function AccountPage() {
               role="status"
               className="p-3 rounded bg-surface-container-low border border-primary text-primary font-body text-body-sm flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                check_circle
-              </span>
+              <Icon name="check_circle" className="text-[18px]" />
               <span>{profileFeedback}</span>
             </div>
           )}
@@ -354,7 +347,7 @@ export default function AccountPage() {
           <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="account-email" className="font-label text-label-md text-on-surface">
-                Account Email
+                Account email
               </label>
               <input
                 id="account-email"
@@ -371,7 +364,7 @@ export default function AccountPage() {
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="account-name" className="font-label text-label-md text-on-surface">
-                Full Name
+                Full name
               </label>
               <input
                 id="account-name"
@@ -380,21 +373,21 @@ export default function AccountPage() {
                 minLength={2}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Jordan Taylor"
+                placeholder="Your name"
                 className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="account-title" className="font-label text-label-md text-on-surface">
-                Role / Title
+                Role / title
               </label>
               <input
                 id="account-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Product Operations Lead"
+                placeholder="For example: student, designer"
                 className="w-full rounded border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-primary"
               />
             </div>
@@ -405,21 +398,19 @@ export default function AccountPage() {
                 disabled={savingProfile}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg cursor-pointer disabled:opacity-60"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  save
-                </span>
-                {savingProfile ? "Saving Profile..." : "Save Profile"}
+                <Icon name="save" className="text-[18px]" />
+                {savingProfile ? "Saving profile…" : "Save profile"}
               </button>
             </div>
           </form>
         </section>
 
         {/* Password Update Form */}
-        <section className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+        <section className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-outline-variant">
             <div>
               <h2 className="font-headline text-headline-sm text-on-surface">
-                Password Update
+                Password update
               </h2>
               <p className="font-body text-body-sm text-on-surface-variant">
                 Minimum 6 characters required.
@@ -430,9 +421,7 @@ export default function AccountPage() {
               onClick={() => setShowPasswords((prev) => !prev)}
               className="inline-flex items-center gap-1 text-primary font-label text-label-sm hover:underline cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                {showPasswords ? "visibility_off" : "visibility"}
-              </span>
+              <Icon name={showPasswords ? "visibility_off" : "visibility"} className="text-[16px]" />
               {showPasswords ? "Hide" : "Show"}
             </button>
           </div>
@@ -451,9 +440,7 @@ export default function AccountPage() {
               role="status"
               className="p-3 rounded bg-surface-container-low border border-primary text-primary font-body text-body-sm flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                check_circle
-              </span>
+              <Icon name="check_circle" className="text-[18px]" />
               <span>{passwordFeedback}</span>
             </div>
           )}
@@ -464,7 +451,7 @@ export default function AccountPage() {
                 htmlFor="account-current-password"
                 className="font-label text-label-md text-on-surface"
               >
-                Current Password
+                Current password
               </label>
               <input
                 id="account-current-password"
@@ -482,7 +469,7 @@ export default function AccountPage() {
                 htmlFor="account-new-password"
                 className="font-label text-label-md text-on-surface"
               >
-                New Password
+                New password
               </label>
               <input
                 id="account-new-password"
@@ -501,7 +488,7 @@ export default function AccountPage() {
                 htmlFor="account-confirm-password"
                 className="font-label text-label-md text-on-surface"
               >
-                Confirm New Password
+                Confirm new password
               </label>
               <input
                 id="account-confirm-password"
@@ -520,17 +507,15 @@ export default function AccountPage() {
               disabled={savingPassword}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-lg cursor-pointer disabled:opacity-60"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                lock_reset
-              </span>
-              {savingPassword ? "Updating Password..." : "Update Password"}
+              <Icon name="lock_reset" className="text-[18px]" />
+              {savingPassword ? "Updating password…" : "Update password"}
             </button>
           </form>
         </section>
       </div>
 
       {/* Order History & Itemized Receipts */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-outline-variant">
           <div className="flex flex-col gap-1">
             <h2 className="font-headline text-headline-md text-on-surface">
@@ -541,10 +526,10 @@ export default function AccountPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-md text-on-surface tabular-nums">
+            <span className="font-body text-body-sm text-on-surface tabular-nums text-on-surface-variant">
               {account.orders.length} {account.orders.length === 1 ? "Order" : "Orders"}
             </span>
-            <span className="px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-md text-primary tabular-nums">
+            <span className="font-body text-body-sm tabular-nums text-on-surface-variant">
               Total: {formatPrice(totalSpentCents, true)}
             </span>
           </div>
@@ -552,9 +537,7 @@ export default function AccountPage() {
 
         {account.orders.length === 0 ? (
           <div className="p-8 rounded-md bg-surface-container-low border border-outline-variant text-center flex flex-col items-center gap-3">
-            <span className="material-symbols-outlined text-[32px] text-primary" aria-hidden="true">
-              receipt_long
-            </span>
+            <Icon name="receipt_long" className="text-[32px] text-primary" />
             <p className="font-title text-title-md text-on-surface">No orders yet</p>
             <p className="font-body text-body-md text-on-surface-variant max-w-md">
               When you enroll in a course, unlock a digital product, or reserve a paid webinar seat, your itemized receipt will appear here.
@@ -563,7 +546,7 @@ export default function AccountPage() {
               href="/"
               className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
             >
-              Explore Catalog
+              Explore catalog
             </Link>
           </div>
         ) : (
@@ -578,7 +561,7 @@ export default function AccountPage() {
                     <span className="font-mono text-mono-md font-semibold text-primary">
                       {order.orderNumber}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary">
+                    <span className="font-label text-label-sm text-on-surface-variant">
                       {order.status}
                     </span>
                     <span className="font-body text-body-sm text-on-surface-variant">

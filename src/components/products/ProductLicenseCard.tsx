@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
 import { formatPrice } from "@/lib/format";
+import { Icon } from "@/components/ui/Icon";
 
 interface ProductLicenseCardProps {
   product: {
@@ -50,11 +51,11 @@ export function ProductLicenseCard({
 
   return (
     <aside className="lg:col-span-5 lg:sticky lg:top-24">
-      <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+      <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-6">
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-outline-variant">
           <div>
             <h2 className="font-headline text-headline-sm text-on-surface">
-              {alreadyOwned ? "License Active" : "Select License"}
+              {alreadyOwned ? "License active" : "Select license"}
             </h2>
             <p className="font-body text-body-sm text-on-surface-variant">{product.subtitle}</p>
           </div>
@@ -66,30 +67,23 @@ export function ProductLicenseCard({
         {alreadyOwned ? (
           <div className="flex flex-col gap-3">
             <div className="p-4 rounded-md bg-surface-container-low border border-outline-variant flex items-start gap-2.5">
-              <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">
-                verified
-              </span>
               <span className="font-body text-body-sm text-on-surface-variant">
-                You already own this digital product in your Skill 365 workspace.
+                You already own this. Find it under My learning.
               </span>
             </div>
             <Link
               href={downloadHref}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                open_in_new
-              </span>
+              <Icon name="open_in_new" className="text-[18px]" />
               Open in Workspace
             </Link>
             <a
               href={`/api/downloads/${product.slug}`}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low font-label text-label-md"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                download
-              </span>
-              Download Starter Pack
+              <Icon name="download" className="text-[18px]" />
+              Download starter pack
             </a>
           </div>
         ) : (
@@ -112,7 +106,7 @@ export function ProductLicenseCard({
                 <span className="flex-1 flex flex-col gap-0.5">
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-title text-title-md text-on-surface">{soloLabel}</span>
-                    <span className="font-mono text-mono-md text-primary tabular-nums">
+                    <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                       {formatPrice(product.priceCents)}
                     </span>
                   </span>
@@ -140,7 +134,7 @@ export function ProductLicenseCard({
                   <span className="flex-1 flex flex-col gap-0.5">
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-title text-title-md text-on-surface">{teamLabel}</span>
-                      <span className="font-mono text-mono-md text-primary tabular-nums">
+                      <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                         {formatPrice(product.teamPriceCents)}
                       </span>
                     </span>
@@ -169,9 +163,6 @@ export function ProductLicenseCard({
                 }}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg transition-colors duration-state-change cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  shopping_bag
-                </span>
                 <span>
                   {ctaPrefix} · {formatPrice(activePriceCents)}
                 </span>
@@ -193,7 +184,7 @@ export function ProductLicenseCard({
                 }}
                 className="w-full py-2.5 rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low font-label text-label-md cursor-pointer"
               >
-                Add to Cart
+                Add to cart
               </button>
             </div>
           </>
@@ -202,9 +193,6 @@ export function ProductLicenseCard({
         <div className="pt-4 border-t border-outline-variant flex flex-col gap-2.5">
           {bullets.map((b) => (
             <div key={b.text} className="flex items-center gap-2.5 text-body-sm text-on-surface-variant">
-              <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
-                {b.icon}
-              </span>
               <span>{b.text}</span>
             </div>
           ))}

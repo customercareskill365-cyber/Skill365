@@ -1244,7 +1244,7 @@ export default function TrainerPortalPage() {
                                   htmlFor={`edit-course-price-${course.id}`}
                                   className="font-label text-label-md text-on-surface"
                                 >
-                                  Price (USD)
+                                  Price (₹)
                                 </label>
                                 <input
                                   id={`edit-course-price-${course.id}`}
@@ -1828,7 +1828,7 @@ export default function TrainerPortalPage() {
                     htmlFor="create-course-price"
                     className="font-label text-label-md text-on-surface"
                   >
-                    Price (USD)
+                    Price (₹)
                   </label>
                   <input
                     id="create-course-price"
@@ -2102,7 +2102,7 @@ export default function TrainerPortalPage() {
                               htmlFor={`edit-webinar-price-${w.id}`}
                               className="font-label text-label-sm text-on-surface"
                             >
-                              Price (USD)
+                              Price (₹)
                             </label>
                             <input
                               id={`edit-webinar-price-${w.id}`}
@@ -2308,7 +2308,7 @@ export default function TrainerPortalPage() {
                     htmlFor="create-webinar-price"
                     className="font-label text-label-md text-on-surface"
                   >
-                    Price (USD)
+                    Price (₹)
                   </label>
                   <input
                     id="create-webinar-price"

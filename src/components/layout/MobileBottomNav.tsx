@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import { Icon } from "@/components/ui/Icon";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -33,9 +34,7 @@ export function MobileBottomNav() {
             pathname === "/" ? "text-primary" : "text-on-surface-variant"
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            home
-          </span>
+          <Icon name="home" className="text-[20px]" />
           <span className="font-label text-[10px]">Home</span>
         </Link>
 
@@ -43,9 +42,7 @@ export function MobileBottomNav() {
           href="/#courses"
           className="flex flex-col items-center justify-center py-1 rounded text-on-surface-variant"
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            menu_book
-          </span>
+          <Icon name="menu_book" className="text-[20px]" />
           <span className="font-label text-[10px]">Catalog</span>
         </Link>
 
@@ -59,9 +56,6 @@ export function MobileBottomNav() {
               : "text-on-surface-variant"
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            space_dashboard
-          </span>
           <span className="font-label text-[10px]">
             {user?.role === "ADMIN"
               ? "Admin"
@@ -76,9 +70,7 @@ export function MobileBottomNav() {
           onClick={() => setCartOpen(true)}
           className="relative flex flex-col items-center justify-center py-1 rounded text-on-surface-variant cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            shopping_cart
-          </span>
+          <Icon name="shopping_cart" className="text-[20px]" />
           {cart.length > 0 && (
             <span className="absolute top-0.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary font-label text-[10px] leading-4 text-center tabular-nums">
               {cart.length}
@@ -95,10 +87,8 @@ export function MobileBottomNav() {
               : "text-on-surface-variant"
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            {user ? "verified_user" : "login"}
-          </span>
-          <span className="font-label text-[10px]">{user ? "Account" : "Sign In"}</span>
+          <Icon name={user ? "verified_user" : "login"} className="text-[20px]" />
+          <span className="font-label text-[10px]">{user ? "Account" : "Sign in"}</span>
         </Link>
       </div>
     </nav>

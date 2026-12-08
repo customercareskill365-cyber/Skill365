@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import { Icon } from "@/components/ui/Icon";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -80,9 +81,7 @@ export function PwaManager() {
           role="status"
           className="no-print bg-tertiary-container text-on-tertiary-container px-4 py-2 text-center font-label text-label-md flex items-center justify-center gap-2"
         >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            cloud_off
-          </span>
+          <Icon name="cloud_off" className="text-[16px]" />
           You are offline. Saved lessons, notes, and prompt libraries remain available.
         </div>
       )}
@@ -91,9 +90,7 @@ export function PwaManager() {
         <div className="no-print fixed bottom-20 md:bottom-6 left-4 right-4 md:left-6 md:right-auto md:max-w-sm z-40 bg-surface-container-lowest border border-outline-variant rounded-lg p-4 shadow-lg flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center justify-center w-10 h-10 rounded bg-primary text-on-primary shrink-0">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                install_mobile
-              </span>
+              <Icon name="install_mobile" className="text-[20px]" />
             </span>
             <div>
               <p className="font-title text-title-md text-on-surface">Install {branding.siteName}</p>
@@ -120,9 +117,7 @@ export function PwaManager() {
               aria-label="Dismiss install banner"
               className="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-low cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                close
-              </span>
+              <Icon name="close" className="text-[18px]" />
             </button>
           </div>
         </div>

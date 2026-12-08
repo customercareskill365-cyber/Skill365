@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CertificateActions } from "@/components/certificates/CertificateActions";
+import { Icon } from "@/components/ui/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -41,17 +42,12 @@ export default async function CertificatePage({
           href="/dashboard"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
-          </span>
-          Back to Learning Workspace
+          <Icon name="arrow_back" className="text-[18px]" />
+          Back to my learning
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant font-label text-label-md">
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            verified
-          </span>
-          Verified Credential
+        <span className="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant">
+          Certificate
         </span>
       </div>
 
@@ -60,9 +56,7 @@ export default async function CertificatePage({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
           <div className="inline-flex items-center gap-3">
             <span className="inline-flex items-center justify-center w-11 h-11 rounded bg-primary text-on-primary">
-              <span className="material-symbols-outlined text-[24px]" aria-hidden="true">
-                school
-              </span>
+              <Icon name="school" className="text-[24px]" />
             </span>
             <div>
               <p className="font-headline text-headline-sm text-on-surface">Skill 365</p>
@@ -112,16 +106,13 @@ export default async function CertificatePage({
 
           <div>
             <p className="font-label text-label-sm text-on-surface-variant uppercase">
-              Issued Date
+              Issued date
             </p>
             <p className="font-title text-title-md text-on-surface">{issuedDate}</p>
           </div>
 
           <div className="sm:text-right flex sm:justify-end">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant">
-              <span className="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">
-                workspace_premium
-              </span>
               <div className="text-left">
                 <p className="font-label text-label-md text-on-surface">Skill 365 Verified</p>
                 <p className="font-mono text-[11px] text-primary">100% Curriculum Complete</p>

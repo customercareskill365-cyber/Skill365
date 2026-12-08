@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
+import { Icon } from "@/components/ui/Icon";
 
 interface DashboardResponse {
   user: {
@@ -153,9 +154,7 @@ export default function LearningDashboardPage() {
         <div className="bg-surface-container-low border border-outline-variant rounded-lg px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-container-lowest text-primary border border-outline-variant shrink-0">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                {activeRole === "ADMIN" ? "admin_panel_settings" : "co_present"}
-              </span>
+              <Icon name={activeRole === "ADMIN" ? "admin_panel_settings" : "co_present"} className="text-[20px]" />
             </span>
             <p className="font-body text-body-md text-on-surface">
               {activeRole === "ADMIN"
@@ -168,10 +167,7 @@ export default function LearningDashboardPage() {
             href={activeRole === "ADMIN" ? "/admin" : "/trainer"}
             className="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md transition-colors shrink-0"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              arrow_forward
-            </span>
-            {activeRole === "ADMIN" ? "Open Admin Console" : "Open Trainer Studio"}
+            {activeRole === "ADMIN" ? "Open Admin" : "Open trainer studio"}
           </Link>
         </div>
       )}
@@ -179,11 +175,9 @@ export default function LearningDashboardPage() {
       {/* Header + 3 Metric Cards */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <span className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-primary border border-outline-variant">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              person
-            </span>
-            <span className="font-label text-label-md">Student Workspace</span>
+          <span className="self-start inline-flex items-center gap-1.5 text-on-surface-variant">
+            <Icon name="person" className="text-[16px]" />
+            <span className="font-label text-label-md">My learning</span>
           </span>
           <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
             Welcome back, {firstName}
@@ -199,7 +193,7 @@ export default function LearningDashboardPage() {
               {data.stats.enrolledCourses}
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              Enrolled Courses
+              Enrolled courses
             </span>
           </div>
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 sm:px-5 py-4 flex flex-col gap-1">
@@ -207,7 +201,7 @@ export default function LearningDashboardPage() {
               {data.stats.completedLessons} / {data.stats.totalLessons}
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              Lessons Done
+              Lessons done
             </span>
           </div>
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 sm:px-5 py-4 flex flex-col gap-1">
@@ -215,7 +209,7 @@ export default function LearningDashboardPage() {
               {effectiveStreak} {effectiveStreak === 1 ? "day" : "days"}
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              Study Streak
+              Study streak
             </span>
           </div>
         </div>
@@ -223,7 +217,7 @@ export default function LearningDashboardPage() {
 
       {/* Continue Learning Spotlight */}
       {data.spotlight && (
-        <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <section className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5">
             <img
               src={data.spotlight.course.imageUrl}
@@ -233,10 +227,10 @@ export default function LearningDashboardPage() {
           </div>
           <div className="lg:col-span-7 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-low text-primary border border-outline-variant font-label text-label-md">
-                Continue Learning
+              <span className="inline-flex items-center font-label text-label-md text-on-surface-variant">
+                Continue learning
               </span>
-              <span className="font-mono text-mono-md text-primary tabular-nums">
+              <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                 {data.spotlight.progressPercent}% Complete
               </span>
             </div>
@@ -263,10 +257,7 @@ export default function LearningDashboardPage() {
                 }
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-lg"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  play_arrow
-                </span>
-                Resume Lesson
+                Resume lesson
               </Link>
               <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                 {data.spotlight.completedLessons} of {data.spotlight.totalLessons} lessons completed
@@ -280,12 +271,7 @@ export default function LearningDashboardPage() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <span
-              className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            >
-              search
-            </span>
+            <Icon name="search" className="text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               aria-label="Filter enrolled courses and digital downloads"
@@ -300,9 +286,7 @@ export default function LearningDashboardPage() {
             href="/account"
             className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:border-primary hover:bg-surface-container-low font-label text-label-md transition-colors"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              manage_accounts
-            </span>
+            <Icon name="manage_accounts" className="text-[18px]" />
             Profile &amp; Orders
           </Link>
         </div>
@@ -314,9 +298,9 @@ export default function LearningDashboardPage() {
         >
           {(
             [
-              { id: "all", label: "All Learning" },
-              { id: "courses", label: "My Courses" },
-              { id: "downloads", label: "Digital Downloads" },
+              { id: "all", label: "All learning" },
+              { id: "courses", label: "My courses" },
+              { id: "downloads", label: "Digital downloads" },
               { id: "webinars", label: "Webinars" },
             ] as const
           ).map((tab) => {
@@ -346,7 +330,7 @@ export default function LearningDashboardPage() {
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
             <h2 className="font-headline text-headline-md text-on-surface">
-              My Enrolled Courses
+              My enrolled courses
             </h2>
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
               {filteredEnrollments.length}{" "}
@@ -363,7 +347,7 @@ export default function LearningDashboardPage() {
                 href="/#courses"
                 className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md"
               >
-                Explore Recorded Courses
+                Explore recorded courses
               </Link>
             </div>
           ) : filteredEnrollments.length === 0 ? (
@@ -386,7 +370,7 @@ export default function LearningDashboardPage() {
                 return (
                   <article
                     key={item.id}
-                    className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col justify-between"
+                    className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between"
                   >
                     <div>
                       <div className="aspect-video bg-surface-container-low border-b border-outline-variant overflow-hidden">
@@ -405,9 +389,9 @@ export default function LearningDashboardPage() {
                                 : "bg-surface-container-low text-primary border border-outline-variant"
                             }`}
                           >
-                            {isDone ? "Completed" : "In Progress"}
+                            {isDone ? "Completed" : "In progress"}
                           </span>
-                          <span className="font-mono text-mono-md text-primary tabular-nums">
+                          <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                             {item.progressPercent}%
                           </span>
                         </div>
@@ -434,20 +418,14 @@ export default function LearningDashboardPage() {
                           href={`/certificates/${item.certificateCode}`}
                           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
                         >
-                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                            workspace_premium
-                          </span>
-                          View Certificate
+                          View certificate
                         </Link>
                       ) : (
                         <Link
                           href={`/learn/${item.course.slug}`}
                           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
                         >
-                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                            play_arrow
-                          </span>
-                          Resume Course
+                          Resume course
                         </Link>
                       )}
                     </div>
@@ -464,7 +442,7 @@ export default function LearningDashboardPage() {
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
             <h2 className="font-headline text-headline-md text-on-surface">
-              Digital Downloads
+              Digital downloads
             </h2>
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
               {filteredDownloads.length} {filteredDownloads.length === 1 ? "item" : "items"}
@@ -475,7 +453,7 @@ export default function LearningDashboardPage() {
             <div className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant text-center font-body text-body-md text-on-surface-variant">
               No digital products unlocked yet.{" "}
               <Link href="/#products" className="text-primary font-label hover:underline">
-                Browse Digital Products
+                Browse digital products
               </Link>
             </div>
           ) : filteredDownloads.length === 0 ? (
@@ -503,13 +481,11 @@ export default function LearningDashboardPage() {
                 return (
                   <div
                     key={dl.id}
-                    className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-wrap items-center justify-between gap-4 shadow-sm"
+                    className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-wrap items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface-container-low text-primary shrink-0">
-                        <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                          {dl.product.icon}
-                        </span>
+                        <Icon name={dl.product.icon} className="text-[22px]" />
                       </span>
                       <div className="min-w-0">
                         <h3 className="font-title text-title-md text-on-surface truncate">
@@ -526,18 +502,14 @@ export default function LearningDashboardPage() {
                         href={accessHref}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md"
                       >
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                          open_in_new
-                        </span>
+                        <Icon name="open_in_new" className="text-[16px]" />
                         Access
                       </Link>
                       <a
                         href={`/api/downloads/${dl.product.slug}`}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
                       >
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                          download
-                        </span>
+                        <Icon name="download" className="text-[16px]" />
                         Download
                       </a>
                     </div>
@@ -554,7 +526,7 @@ export default function LearningDashboardPage() {
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
             <h2 className="font-headline text-headline-md text-on-surface">
-              Registered Webinars
+              Registered webinars
             </h2>
             <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
               {filteredWebinars.length} upcoming
@@ -565,7 +537,7 @@ export default function LearningDashboardPage() {
             <div className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant text-center font-body text-body-md text-on-surface-variant">
               No webinar seats reserved yet.{" "}
               <Link href="/#webinars" className="text-primary font-label hover:underline">
-                View Upcoming Webinars
+                View upcoming webinars
               </Link>
             </div>
           ) : filteredWebinars.length === 0 ? (
@@ -586,17 +558,15 @@ export default function LearningDashboardPage() {
               {filteredWebinars.map((reg) => (
                 <div
                   key={reg.id}
-                  className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
+                  className="p-6 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-6"
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary text-on-tertiary font-label text-label-md">
-                        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                          {reg.webinar.icon}
-                        </span>
-                        Seat Confirmed
+                        <Icon name={reg.webinar.icon} className="text-[15px]" />
+                        Seat confirmed
                       </span>
-                      <span className="font-mono text-mono-md text-primary tabular-nums">
+                      <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                         {reg.webinar.dateLabel}
                       </span>
                     </div>
@@ -613,18 +583,12 @@ export default function LearningDashboardPage() {
                       href={`/webinars/${reg.webinar.slug}`}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-md"
                     >
-                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                        video_call
-                      </span>
-                      Join Waiting Room
+                      Join waiting room
                     </Link>
                     <a
                       href={`/api/webinars/${reg.webinar.slug}/ics`}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface-container-low text-primary border border-outline-variant hover:border-primary font-label text-label-md"
                     >
-                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                        calendar_add_on
-                      </span>
                       Add to Calendar
                     </a>
                   </div>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 
 type Status = "checking" | "ready" | "invalid" | "done";
 
@@ -78,11 +79,9 @@ export function ResetPasswordClient() {
 
   return (
     <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-12">
-      <div className="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-5">
+      <div className="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5 text-center">
-          <span className="material-symbols-outlined text-[36px] text-primary mx-auto" aria-hidden="true">
-            {status === "done" ? "check_circle" : "lock_reset"}
-          </span>
+          <Icon name={status === "done" ? "check_circle" : "lock_reset"} className="text-[36px] text-primary mx-auto" />
           <h1 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
             {status === "done" ? "Password changed" : "Choose a new password"}
           </h1>
@@ -130,9 +129,7 @@ export function ResetPasswordClient() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute inset-y-0 right-0 px-3 text-on-surface-variant hover:text-primary cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    {showPassword ? "visibility_off" : "visibility"}
-                  </span>
+                  <Icon name={showPassword ? "visibility_off" : "visibility"} className="text-[20px]" />
                 </button>
               </div>
             </div>

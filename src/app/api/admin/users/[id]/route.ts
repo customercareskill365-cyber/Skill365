@@ -3,6 +3,7 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, requireRole } from "@/lib/auth";
+import { generateTemporaryPassword } from "@/lib/temp-password";
 
 const updateUserSchema = z.object({
   role: z.nativeEnum(UserRole).optional(),
@@ -61,8 +62,10 @@ export async function PATCH(
   if (parsed.data.isActive !== undefined) data.isActive = parsed.data.isActive;
   if (parsed.data.name !== undefined) data.name = parsed.data.name;
   if (parsed.data.title !== undefined) data.title = parsed.data.title;
+  let temporaryPassword: string | null = null;
   if (parsed.data.resetPassword === true) {
-    data.passwordHash = await hashPassword("Skill365!2026");
+    temporaryPassword = generateTemporaryPassword();
+    data.passwordHash = await hashPassword(temporaryPassword);
   }
 
   const updated = await prisma.user.update({
@@ -82,6 +85,7 @@ export async function PATCH(
   return NextResponse.json({
     user: updated,
     passwordReset: parsed.data.resetPassword === true,
+    temporaryPassword,
   });
 }
 
