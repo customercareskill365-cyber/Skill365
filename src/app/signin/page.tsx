@@ -8,6 +8,7 @@ import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
 import { Icon } from "@/components/ui/Icon";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 
 type RoleTab = "LEARNER" | "TRAINER" | "ADMIN";
 
@@ -110,6 +111,7 @@ export default function SignInPage() {
             name: name.trim(),
             email: email.trim(),
             password,
+            website: String(new FormData(e.currentTarget as HTMLFormElement).get("website") ?? ""),
           }),
         });
         const data = (await res.json()) as { redirectTo?: string; error?: string };
@@ -234,7 +236,12 @@ export default function SignInPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 relative">
+            {/* Hidden from people; bots that fill every field give themselves away. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+              <label htmlFor="signup-website">Leave this empty</label>
+              <input id="signup-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </div>
               {mode === "signup" && (
                 <div className="flex flex-col gap-1.5">
                   <label
@@ -474,6 +481,7 @@ export default function SignInPage() {
         <span className="font-body text-body-sm text-on-surface-variant">
           {branding.copyright}
         </span>
+        <LegalLinks className="font-body text-body-sm text-on-surface-variant justify-center" linkClassName="hover:text-primary" />
         <span className="font-body text-body-sm text-on-surface-variant">
           Need help?{" "}
           {branding.contactEmail ? (

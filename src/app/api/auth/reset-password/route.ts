@@ -77,7 +77,8 @@ export async function POST(req: NextRequest) {
     if (!done) return NextResponse.json({ error: INVALID_LINK }, { status: 400 });
 
     // Lift any wrong-password lockout so they can sign in right away.
-    clearFailures(`signin:${row.user.email}`);
+    clearFailures(`signin:${clientIp(req.headers)}:${row.user.email}`);
+    clearFailures(`signin-ip:${clientIp(req.headers)}`);
 
     return NextResponse.json({
       ok: true,

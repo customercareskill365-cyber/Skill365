@@ -12,7 +12,7 @@ export default async function PrivacyPage() {
   const name = branding.siteName;
   const email = branding.contactEmail;
   return (
-    <LegalPage title="Privacy Policy" updated="December 7, 2026">
+    <LegalPage title="Privacy Policy" updated="December 11, 2026">
       <p>
         This policy explains what information {name} collects when you use this website and app,
         and how we use it.
@@ -26,6 +26,12 @@ export default async function PrivacyPage() {
         </li>
         <li>Your learning activity, such as courses you join, lessons you finish and certificates you earn.</li>
         <li>Orders, webinar registrations and messages you send us through the Contact page.</li>
+        <li>
+          When you buy: your full name, phone number, city, state and background (working
+          professional, student or freelancer). We use these to process and support your order and to
+          understand who our learners are. We save them to your account so your next checkout is
+          filled in for you.
+        </li>
       </ul>
       <h2>How we use it</h2>
       <ul>

@@ -82,7 +82,10 @@ export async function setSessionCookie(token: string, rememberMe = false): Promi
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://")),
+    // Always HTTPS-only on the live site, even if NEXT_PUBLIC_APP_URL is missing.
+    secure:
+      process.env.NODE_ENV === "production" ||
+      Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://")),
     maxAge: rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7,
   });
 }

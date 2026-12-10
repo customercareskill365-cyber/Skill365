@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { blockedMinutes, clearFailures, recordFailure } from "@/lib/rate-limit";
+import { blockedMinutes, clearFailures, clientIp, recordFailure } from "@/lib/rate-limit";
 import {
   getRoleDashboardPath,
   setSessionCookie,
@@ -29,8 +29,15 @@ export async function POST(req: NextRequest) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
-    const limitKey = `signin:${email}`;
-    const waitMinutes = blockedMinutes(limitKey);
+    // Wrong passwords are counted per visitor (IP) for this email, and per visitor
+    // overall. Counting per email alone would let anyone lock the real owner out
+    // (for example the Admin) by typing wrong passwords for their address.
+    const ip = clientIp(req.headers);
+    const limitKey = `signin:${ip}:${email}`;
+    const ipKey = `signin-ip:${ip}`;
+    // If the host doesn't pass the visitor's IP, fall back to counting per email only.
+    const ipKnown = ip !== "unknown";
+    const waitMinutes = Math.max(blockedMinutes(limitKey), ipKnown ? blockedMinutes(ipKey, 50) : 0);
     if (waitMinutes > 0) {
       return NextResponse.json(
         { error: `Too many wrong attempts. Please try again in ${waitMinutes} minute${waitMinutes === 1 ? "" : "s"}.` },
@@ -42,6 +49,7 @@ export async function POST(req: NextRequest) {
 
     if (!user) {
       recordFailure(limitKey);
+      if (ipKnown) recordFailure(ipKey);
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 
@@ -55,6 +63,7 @@ export async function POST(req: NextRequest) {
     const valid = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!valid) {
       recordFailure(limitKey);
+      if (ipKnown) recordFailure(ipKey);
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 

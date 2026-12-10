@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NavItemLink } from "@/components/layout/NavItemLink";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { getSocialLinks, SOCIAL_LABELS, SocialIcon } from "@/components/brand/SocialIcons";
 
 export function SiteFooter() {
@@ -98,6 +99,7 @@ export function SiteFooter() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className={`font-body text-body-sm ${muted}`}>{branding.copyright}</p>
+          <LegalLinks className={`font-body text-body-sm justify-center ${muted}`} linkClassName={link} />
           {branding.contactEmail && (
             <p className={`font-body text-body-sm ${muted}`}>{branding.contactEmail}</p>
           )}

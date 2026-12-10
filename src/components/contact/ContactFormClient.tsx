@@ -35,6 +35,7 @@ export function ContactFormClient({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const website = String(new FormData(e.currentTarget as HTMLFormElement).get("website") ?? "");
     setError(null);
     setSubmitting(true);
 
@@ -47,6 +48,7 @@ export function ContactFormClient({
           email: email.trim(),
           topic,
           message: message.trim(),
+          website,
         }),
       });
 
@@ -138,7 +140,12 @@ export function ContactFormClient({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5 relative">
+        {/* Hidden from people; bots that fill every field give themselves away. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+          <label htmlFor="contact-website">Leave this empty</label>
+          <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="flex flex-col gap-1.5">
             <label

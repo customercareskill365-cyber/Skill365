@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { clientIp, ipOverLimit } from "@/lib/rate-limit";
+
+const ONE_HOUR = 60 * 60 * 1000;
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your full name").max(200),
@@ -18,6 +21,24 @@ export async function POST(req: NextRequest) {
       { error: "Invalid JSON request body" },
       { status: 400 }
     );
+  }
+
+  // At most 5 messages per visitor (IP) per hour, so nobody can flood the inbox.
+  if (ipOverLimit(clientIp(req.headers), "contact-ip", 5, ONE_HOUR)) {
+    return NextResponse.json(
+      { error: "You've sent several messages already. Please wait an hour, or email us directly." },
+      { status: 429 }
+    );
+  }
+
+  // Bots fill in every field, including one people never see. Pretend it worked.
+  const honeypot = (rawBody as { website?: unknown } | null)?.website;
+  if (typeof honeypot === "string" && honeypot.trim() !== "") {
+    return NextResponse.json({
+      ok: true,
+      ticketId: "S365-MSG-RECEIVED",
+      message: "Thanks! Your message has been received and we will reply by email.",
+    });
   }
 
   const parsed = contactSchema.safeParse(rawBody);
@@ -57,7 +78,7 @@ export async function POST(req: NextRequest) {
     {
       ok: true,
       ticketId,
-      message: `Thanks! Your message has been received and our team will reply to ${parsed.data.email} within 24 hours.`,
+      message: `Thanks! Your message has been received and we will reply to ${parsed.data.email} by email.`,
     },
     { status: 200 }
   );
