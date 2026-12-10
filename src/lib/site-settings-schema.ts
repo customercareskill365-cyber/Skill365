@@ -244,6 +244,7 @@ export const DEFAULT_SECTIONS: PageSection[] = [
       primaryHref: "#courses",
       secondaryLabel: "Templates and prompts",
       secondaryHref: "#products",
+      visual: "3d",
       imageUrl: "/images/hero-learning.jpg",
       imageAlt: "A Skill 365 lesson",
       cardTitle: "",
@@ -422,6 +423,16 @@ export const BLOCK_LIBRARY: BlockDefinition[] = [
       { key: "primaryHref", label: "Main button goes to", kind: "link" },
       { key: "secondaryLabel", label: "Second button text (leave empty to hide)", kind: "text" },
       { key: "secondaryHref", label: "Second button goes to", kind: "link" },
+      {
+        key: "visual",
+        label: "Right-hand side",
+        kind: "select",
+        options: [
+          { value: "3d", label: "Animated 3D year ring" },
+          { value: "image", label: "Picture" },
+        ],
+        help: "The 3D ring shows the picture below until it loads, and on phones that cannot run it.",
+      },
       { key: "imageUrl", label: "Picture", kind: "image" },
       { key: "imageAlt", label: "Picture description (for screen readers)", kind: "text" },
       { key: "cardTitle", label: "Caption title under the picture", kind: "text" },
@@ -502,6 +513,16 @@ export const BLOCK_LIBRARY: BlockDefinition[] = [
     description: "A wide picture with an optional caption and link.",
     defaults: { imageUrl: "/images/hero-learning.jpg", alt: "", caption: "", linkHref: "" },
     fields: [
+      {
+        key: "visual",
+        label: "Right-hand side",
+        kind: "select",
+        options: [
+          { value: "3d", label: "Animated 3D year ring" },
+          { value: "image", label: "Picture" },
+        ],
+        help: "The 3D ring shows the picture below until it loads, and on phones that cannot run it.",
+      },
       { key: "imageUrl", label: "Picture", kind: "image" },
       { key: "alt", label: "Picture description (for screen readers)", kind: "text" },
       { key: "caption", label: "Caption (optional)", kind: "text" },
