@@ -12,6 +12,7 @@ import {
   asList,
   text,
 } from "@/components/home/PageBlocks";
+import { ScrollHero } from "@/components/home/hero3d/ScrollHero";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ProductKind } from "@prisma/client";
@@ -139,10 +140,8 @@ export function CatalogShowcase({
           value: text(row.value),
           label: text(row.label),
         }));
-        return (
-          <section id={id} className={`${bg} border-b border-outline-variant`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-6 flex flex-col gap-6">
+        const intro = (
+          <>
                 {text(data.badge) && (
                 <p className="font-label text-label-lg text-primary">{text(data.badge)}</p>
                 )}
@@ -174,7 +173,10 @@ export function CatalogShowcase({
                   </a>
                   )}
                 </div>
-
+          </>
+        );
+        const extra = (
+          <>
                 {stats.length > 0 && (
                 <div className="pt-4 border-t border-outline-variant grid grid-cols-3 gap-6">
                   {stats.map((stat, index) => (
@@ -189,6 +191,26 @@ export function CatalogShowcase({
                   ))}
                 </div>
                 )}
+          </>
+        );
+        if (text(data.visual) !== "image") {
+          return (
+            <ScrollHero
+              id={id}
+              className={`${bg} border-b border-outline-variant`}
+              intro={intro}
+              extra={extra}
+              fallbackSrc={text(data.imageUrl) || "/images/hero-learning.jpg"}
+              fallbackAlt={text(data.imageAlt)}
+            />
+          );
+        }
+        return (
+          <section id={id} className={`${bg} border-b border-outline-variant`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-6 flex flex-col gap-6">
+                {intro}
+                {extra}
               </div>
 
               <div className="lg:col-span-6">

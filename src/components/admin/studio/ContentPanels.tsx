@@ -69,6 +69,7 @@ function BlockFieldEditor({
       return (
         <SelectField
           label={field.label}
+          help={field.help}
           value={str(value) || field.options?.[0]?.value || ""}
           options={field.options ?? []}
           onChange={onChange}
