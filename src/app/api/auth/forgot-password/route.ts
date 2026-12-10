@@ -141,9 +141,9 @@ function resetEmailHtml({
             <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">Hi ${name},</p>
             <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">Someone (hopefully you) asked to reset the password for your ${site} account. Click the button to choose a new one.</p>
             <p style="margin:0 0 24px;">
-              <a href="${href}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:15px;font-weight:bold;">Choose a new password</a>
+              <a href="${href}" style="display:inline-block;background:#1F45B5;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:15px;font-weight:bold;">Choose a new password</a>
             </p>
-            <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#52606d;">The link works for ${RESET_LINK_MINUTES} minutes and only once. If the button doesn't work, copy this link into your browser:<br><a href="${href}" style="color:#4f46e5;word-break:break-all;">${href}</a></p>
+            <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#52606d;">The link works for ${RESET_LINK_MINUTES} minutes and only once. If the button doesn't work, copy this link into your browser:<br><a href="${href}" style="color:#1F45B5;word-break:break-all;">${href}</a></p>
             <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#52606d;">If you usually sign in with Google, you can keep doing that. This link also lets you add a password.</p>
             <p style="margin:0;font-size:13px;line-height:1.5;color:#52606d;">If you didn't ask for this, you can ignore this email. Your password won't change.</p>
           </td></tr>

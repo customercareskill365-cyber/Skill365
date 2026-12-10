@@ -51,6 +51,9 @@ export async function POST(req: NextRequest) {
         category: parsed.data.category,
         level: parsed.data.level,
         priceCents: parsed.data.priceCents,
+        // No made-up ratings: a new course starts with none.
+        rating: 0,
+        reviewCount: 0,
         durationLabel: parsed.data.durationLabel,
         lessonCountLabel: `1 lesson · ${parsed.data.durationLabel}`,
         imageUrl: parsed.data.imageUrl,

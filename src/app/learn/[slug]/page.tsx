@@ -43,6 +43,8 @@ export default async function LearnCoursePage({
   });
 
   if (!course) notFound();
+  // Drafts stay hidden from everyone except Admin and the course's own trainer.
+  if (!course.published && user?.role !== "ADMIN" && user?.id !== course.instructorId) notFound();
 
   let enrollment = null;
   let completedLessonIds: string[] = [];

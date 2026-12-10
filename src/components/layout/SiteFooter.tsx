@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import { useIsLiveLink } from "@/components/providers/LiveSectionsProvider";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NavItemLink } from "@/components/layout/NavItemLink";
 import { LegalLinks } from "@/components/legal/LegalLinks";
@@ -11,11 +12,12 @@ import { getSocialLinks, SOCIAL_LABELS, SocialIcon } from "@/components/brand/So
 export function SiteFooter() {
   const pathname = usePathname();
   const { branding, navigation, appearance } = useSiteSettings();
+  const isLiveLink = useIsLiveLink();
   if (pathname === "/signin" || pathname.startsWith("/preview/")) return null;
 
   const style = appearance.footerStyle;
   const onDark = style !== "light";
-  const footerLinks = navigation.footer.filter((link) => link.visible);
+  const footerLinks = navigation.footer.filter((link) => link.visible && isLiveLink(link.href));
   const socials = getSocialLinks(branding);
 
   const shell =

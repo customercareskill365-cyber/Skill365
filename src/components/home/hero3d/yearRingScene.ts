@@ -204,7 +204,7 @@ export function createYearRing(container: HTMLElement, opts: YearRingOptions): Y
   const key = new THREE.DirectionalLight(0xffffff, 1.7);
   key.position.set(3, 4, 6);
   scene.add(key);
-  const rim = new THREE.PointLight(0x8b3cf7, 10, 14, 1.4);
+  const rim = new THREE.PointLight(0x1f45b5, 10, 14, 1.4);
   rim.position.set(-3, -1.5, -2);
   scene.add(rim);
   const rig = new THREE.Group();

@@ -11,6 +11,9 @@ export interface DbSetupResult {
   finishedAt: string;
 }
 
+/** New columns on existing tables. Keep in step with prisma/schema.prisma. */
+const COLUMN_ADDITIONS = ['ALTER TABLE "User" ADD COLUMN "emailVerifiedAt" DATETIME'];
+
 const g = globalThis as unknown as { __skill365DbSetup?: Promise<DbSetupResult> };
 
 function shortError(error: unknown): string {
@@ -34,6 +37,18 @@ async function runSetup(): Promise<DbSetupResult> {
     for (const statement of SCHEMA_STATEMENTS) {
       await prisma.$executeRawUnsafe(statement);
       result.tablesCreatedOrChecked++;
+    }
+
+    // 1b. Columns added after a database was first created. SQLite has no
+    //     "ADD COLUMN IF NOT EXISTS", so a "duplicate column" error just means
+    //     it is already there.
+    result.step = "add new columns";
+    for (const statement of COLUMN_ADDITIONS) {
+      try {
+        await prisma.$executeRawUnsafe(statement);
+      } catch (error) {
+        if (!/duplicate column/i.test(error instanceof Error ? error.message : String(error))) throw error;
+      }
     }
 
     // 2. Demo courses and accounts — only into an empty database, and never in

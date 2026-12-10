@@ -39,6 +39,8 @@ export default async function WebinarRoomPage({
   });
 
   if (!webinar) notFound();
+  // Drafts stay hidden from everyone except Admin and the host.
+  if (!webinar.published && user?.role !== "ADMIN" && user?.id !== webinar.hostId) notFound();
 
   const reg = user
     ? await prisma.webinarRegistration.findUnique({

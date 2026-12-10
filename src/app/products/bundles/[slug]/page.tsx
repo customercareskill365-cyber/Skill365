@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { catalogMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import { CatalogJsonLd } from "@/components/seo/JsonLd";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { formatPrice, safeJsonParse } from "@/lib/format";
+import { bundleValue, honestBundleBadge } from "@/lib/bundle-value";
 import { BundleCheckoutCard } from "@/components/products/BundleCheckoutCard";
 import { Icon } from "@/components/ui/Icon";
 
@@ -29,6 +31,8 @@ export default async function BundleDetailPage({
   if (!product) notFound();
 
   const user = await getSessionUser();
+  // Drafts stay hidden from everyone except Admin.
+  if (!product.published && user?.role !== "ADMIN") notFound();
   const access = user
     ? await prisma.productAccess.findUnique({
         where: { userId_productId: { userId: user.id, productId: product.id } },
@@ -65,15 +69,15 @@ export default async function BundleDetailPage({
 
   // Work out the value from the items that are really in the bundle, so the
   // "total value" and savings stay true if an item is removed or deleted.
-  const totalValueCents = itemized.reduce((acc, item) => acc + item.priceCents, 0);
-  const savingsCents = totalValueCents - product.priceCents;
+  const value = bundleValue(product.priceCents, itemized.map((item) => item.priceCents));
+  const { totalValueCents, savingsCents } = value;
   const savingsBadge =
-    savingsCents > 0
-      ? `You save ${formatPrice(savingsCents)} (${Math.round((savingsCents / totalValueCents) * 100)}% off)`
-      : null;
+    savingsCents > 0 ? `You save ${formatPrice(savingsCents)} (${value.savingsPercent}% off)` : null;
+  const badge = honestBundleBadge(product.badge, value);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 w-full">
+      <CatalogJsonLd kind="product" name={product.title} description={product.description} path={`/products/bundles/${product.slug}`} priceCents={product.priceCents} image={product.imageUrl} />
       <div className="mb-8">
         <Link
           href="/#products"
@@ -97,7 +101,7 @@ export default async function BundleDetailPage({
 
             <div className="p-6 sm:p-8 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="font-label text-label-md text-tertiary">{product.badge}</span>
+                <span className="font-label text-label-md text-tertiary">{badge}</span>
                 <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                   {itemized.length} {itemized.length === 1 ? "item" : "items"} included
                 </span>

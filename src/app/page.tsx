@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { CatalogShowcase } from "@/components/home/CatalogShowcase";
+import { withHonestBundlePrices } from "@/lib/bundle-value";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +30,11 @@ export default async function HomePage() {
     }),
   ]);
 
-  return <CatalogShowcase courses={courses} products={products} webinars={webinars} />;
+  return (
+    <CatalogShowcase
+      courses={courses}
+      products={await withHonestBundlePrices(products)}
+      webinars={webinars}
+    />
+  );
 }

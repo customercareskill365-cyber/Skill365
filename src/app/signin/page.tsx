@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { RabbitMascot } from "@/components/mascot/RabbitMascot";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { useRouter } from "next/navigation";
@@ -188,7 +187,6 @@ export default function SignInPage() {
             <BrandLogo />
           </Link>
           <div className="mr-auto -ml-2">
-            {customer.showMascot && <RabbitMascot />}
           </div>
 
           <div className="flex items-center gap-3">

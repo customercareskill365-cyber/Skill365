@@ -338,7 +338,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   customer: {
     allowSignup: true,
     showThemeToggle: true,
-    showMascot: true,
+    showMascot: false,
     showInstallPrompt: true,
     showMobileBottomNav: true,
     announcement: {
