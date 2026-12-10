@@ -4,8 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "@/components/providers/AppProviders";
-import { RabbitMascot } from "@/components/mascot/RabbitMascot";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import { useIsLiveLink } from "@/components/providers/LiveSectionsProvider";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NavItemLink, isActiveLink } from "@/components/layout/NavItemLink";
 import { Icon } from "@/components/ui/Icon";
@@ -15,7 +15,8 @@ export function SiteHeader() {
   const router = useRouter();
   const { user, theme, toggleTheme, cart, setCartOpen, signOut } = useApp();
   const { navigation, customer } = useSiteSettings();
-  const headerLinks = navigation.header.filter((link) => link.visible);
+  const isLiveLink = useIsLiveLink();
+  const headerLinks = navigation.header.filter((link) => link.visible && isLiveLink(link.href));
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -75,7 +76,6 @@ export function SiteHeader() {
           >
             <BrandLogo />
           </Link>
-          {customer.showMascot && <RabbitMascot />}
         </div>
 
         <nav

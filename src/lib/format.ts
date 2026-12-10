@@ -26,16 +26,17 @@ export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T
   }
 }
 
-export function generateCertificateCode(slug: string): string {
-  const prefix = slug
-    .split("-")
-    .map((p) => p[0] ?? "")
-    .join("")
-    .toUpperCase()
-    .slice(0, 3)
-    .padEnd(2, "S");
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `S365-2026-${prefix}${rand}`;
+/**
+ * A certificate's public code, e.g. S365-CERT-7KQ2M9XHTA. Ten random characters
+ * from a secure source, so codes can't be guessed to list other learners' names.
+ */
+export function generateCertificateCode(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(10);
+  globalThis.crypto.getRandomValues(bytes);
+  let out = "";
+  for (const b of bytes) out += alphabet[b % alphabet.length];
+  return `S365-CERT-${out}`;
 }
 
 export function getVideoEmbed(url: string | null | undefined): {

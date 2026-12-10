@@ -46,24 +46,35 @@ export function MobileBottomNav() {
           <span className="font-label text-[10px]">Catalog</span>
         </Link>
 
-        <Link
-          href={user ? workspaceHref : "/signin"}
-          className={`flex flex-col items-center justify-center py-1 rounded ${
-            pathname.startsWith("/dashboard") ||
-            pathname.startsWith("/trainer") ||
-            pathname.startsWith("/admin")
-              ? "text-primary"
-              : "text-on-surface-variant"
-          }`}
-        >
-          <span className="font-label text-[10px]">
-            {user?.role === "ADMIN"
-              ? "Admin"
-              : user?.role === "TRAINER"
-              ? "Trainer"
-              : "Learn"}
-          </span>
-        </Link>
+        {user ? (
+          <Link
+            href={workspaceHref}
+            className={`flex flex-col items-center justify-center py-1 rounded ${
+              pathname.startsWith("/dashboard") ||
+              pathname.startsWith("/trainer") ||
+              pathname.startsWith("/admin")
+                ? "text-primary"
+                : "text-on-surface-variant"
+            }`}
+          >
+            <Icon
+              name={user.role === "ADMIN" ? "admin_panel_settings" : user.role === "TRAINER" ? "co_present" : "play_circle"}
+              className="text-[20px]"
+            />
+            <span className="font-label text-[10px]">
+              {user.role === "ADMIN" ? "Admin" : user.role === "TRAINER" ? "Trainer" : "My learning"}
+            </span>
+          </Link>
+        ) : (
+          // Visitors already have Sign in on the right, so this slot shows templates instead.
+          <Link
+            href="/#products"
+            className="flex flex-col items-center justify-center py-1 rounded text-on-surface-variant"
+          >
+            <Icon name="inventory_2" className="text-[20px]" />
+            <span className="font-label text-[10px]">Templates</span>
+          </Link>
+        )}
 
         <button
           type="button"

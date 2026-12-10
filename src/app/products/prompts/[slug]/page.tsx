@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { catalogMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import { CatalogJsonLd } from "@/components/seo/JsonLd";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
@@ -31,6 +32,8 @@ export default async function PromptLibraryDetailPage({
   if (!product) notFound();
 
   const user = await getSessionUser();
+  // Drafts stay hidden from everyone except Admin.
+  if (!product.published && user?.role !== "ADMIN") notFound();
   const access = user
     ? await prisma.productAccess.findUnique({
         where: { userId_productId: { userId: user.id, productId: product.id } },
@@ -56,6 +59,7 @@ export default async function PromptLibraryDetailPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 w-full">
+      <CatalogJsonLd kind="product" name={product.title} description={product.description} path={`/products/prompts/${product.slug}`} priceCents={product.priceCents} image={product.imageUrl} />
       <div className="mb-8">
         <Link
           href="/#products"

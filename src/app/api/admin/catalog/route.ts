@@ -47,6 +47,9 @@ export async function POST(req: NextRequest) {
         category: parsed.data.category || "AI & Automation",
         level: parsed.data.level || "Intermediate",
         priceCents: parsed.data.priceCents,
+        // No made-up ratings: a new course starts with none.
+        rating: 0,
+        reviewCount: 0,
         durationLabel: "4.0 hrs",
         lessonCountLabel: "1 lesson · 4.0 hrs",
         imageUrl: "/images/course-ai-workflow.jpg",
@@ -102,7 +105,7 @@ export async function POST(req: NextRequest) {
       imageUrl: "/images/product-notion-os.png",
       highlightsJson: JSON.stringify([
         { label: "Instant", sub: "Digital access" },
-        { label: "Lifetime", sub: "Free updates" },
+        { label: "Download", sub: "From your account" },
       ]),
       modulesJson: JSON.stringify([
         { icon: "menu_book", title: "Core Toolkit", description: parsed.data.description },

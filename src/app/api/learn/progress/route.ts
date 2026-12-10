@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     if (progressPercent === 100) {
       if (!certificateCode) {
-        certificateCode = generateCertificateCode(course.slug);
+        certificateCode = generateCertificateCode();
       }
       if (!completedAt) {
         completedAt = new Date();

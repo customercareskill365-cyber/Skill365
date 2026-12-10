@@ -37,7 +37,8 @@ export async function GET(
     },
   });
 
-  if (!course) {
+  // Drafts stay hidden from everyone except Admin and the course's own trainer.
+  if (!course || (!course.published && user?.role !== "ADMIN" && user?.id !== course.instructorId)) {
     return NextResponse.json({ error: "Course not found" }, { status: 404 });
   }
 

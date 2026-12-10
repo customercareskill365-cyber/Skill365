@@ -9,17 +9,34 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { PwaManager } from "@/components/pwa/PwaManager";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getSiteUrl } from "@/lib/site-url";
+import { LiveSectionsProvider } from "@/components/providers/LiveSectionsProvider";
+import { prisma } from "@/lib/prisma";
 import { buildThemeCss, googleFontsHref } from "@/lib/site-settings-schema";
 
 // Every page reads the Admin's live branding/theme settings.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { branding } = await getSiteSettings();
+  const { branding, homepage } = await getSiteSettings();
   const favicon = branding.faviconUrl || branding.logoUrl;
+  const title = branding.tagline ? `${branding.siteName} — ${branding.tagline}` : branding.siteName;
+  const hero = homepage.sections.find((s) => s.type === "hero");
+  const heroImage = typeof hero?.data?.imageUrl === "string" && hero.data.imageUrl ? hero.data.imageUrl : "/images/hero-learning.jpg";
   return {
-    title: branding.tagline ? `${branding.siteName} — ${branding.tagline}` : branding.siteName,
+    // Makes share-preview images full web addresses, as WhatsApp and LinkedIn need.
+    metadataBase: new URL(await getSiteUrl()),
+    title,
     description: branding.footerAbout,
+    openGraph: {
+      title,
+      description: branding.footerAbout,
+      siteName: branding.siteName,
+      type: "website",
+      locale: "en_IN",
+      images: [{ url: heroImage }],
+    },
+    twitter: { card: "summary_large_image", title, description: branding.footerAbout },
     manifest: "/manifest.webmanifest",
     appleWebApp: {
       capable: true,
@@ -57,6 +74,7 @@ export default async function RootLayout({
 }>) {
   const settings = await getSiteSettings();
   const { appearance, customer } = settings;
+  const emptySections = await findEmptySections(settings.homepage.sections);
   // Visitors' own light/dark choice wins only while the theme switch is offered.
   const themeScript = `(function(){try{var d=${JSON.stringify(appearance.defaultTheme)};var s=${
     customer.showThemeToggle ? "localStorage.getItem('skill365_theme')" : "null"
@@ -75,6 +93,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
         <SiteSettingsProvider initial={settings}>
+          <LiveSectionsProvider emptySections={emptySections}>
           <AppProviders>
             <PwaManager />
             <AnnouncementBar />
@@ -84,8 +103,38 @@ export default async function RootLayout({
             <SiteFooter />
             <MobileBottomNav />
           </AppProviders>
+          </LiveSectionsProvider>
         </SiteSettingsProvider>
       </body>
     </html>
   );
+}
+
+/**
+ * Home-page sections that show nothing (switched off in Admin, or with nothing
+ * published in them), so menus can leave out links that would go nowhere.
+ */
+async function findEmptySections(
+  sections: { id: string; type: string; visible: boolean }[]
+): Promise<string[]> {
+  try {
+    const [courses, products, webinars] = await Promise.all([
+      prisma.course.count({ where: { published: true } }),
+      prisma.product.count({ where: { published: true } }),
+      prisma.webinar.count({ where: { published: true } }),
+    ]);
+    const counts: Record<string, number> = { courses, products, webinars };
+    const empty = new Set<string>();
+    for (const type of ["courses", "products", "webinars"]) {
+      const section = sections.find((s) => s.type === type);
+      const live = Boolean(section?.visible) && counts[type] > 0;
+      if (!live) {
+        empty.add(type);
+        if (section) empty.add(section.id);
+      }
+    }
+    return [...empty];
+  } catch {
+    return [];
+  }
 }

@@ -41,6 +41,8 @@ model User {
   avatarUrl    String?
   isActive     Boolean  @default(true)
   studyStreak  Int      @default(1)
+  /// When the account proved it owns its email (Google sign-in or a reset link).
+  emailVerifiedAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -66,8 +68,8 @@ model Course {
   category         String
   level            String
   priceCents       Int
-  rating           Float    @default(4.9)
-  reviewCount      Int      @default(120)
+  rating           Float    @default(0)
+  reviewCount      Int      @default(0)
   durationLabel    String
   lessonCountLabel String
   imageUrl         String

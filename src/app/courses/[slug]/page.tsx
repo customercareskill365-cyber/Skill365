@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { catalogMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
+import { CatalogJsonLd } from "@/components/seo/JsonLd";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
@@ -49,6 +50,8 @@ export default async function CourseDetailPage({
   }
 
   const user = await getSessionUser();
+  // Drafts stay hidden from everyone except Admin and the course's own trainer.
+  if (!course.published && user?.role !== "ADMIN" && user?.id !== course.instructor.id) notFound();
   const enrollment = user
     ? await prisma.enrollment.findUnique({
         where: { userId_courseId: { userId: user.id, courseId: course.id } },
@@ -60,9 +63,10 @@ export default async function CourseDetailPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 w-full">
+      <CatalogJsonLd kind="course" name={course.title} description={course.description} path={`/courses/${course.slug}`} priceCents={course.priceCents} image={course.imageUrl} />
       <div className="mb-8">
         <Link
-          href="/#courses"
+          href="/courses"
           className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:text-primary-container transition-colors duration-state-change"
         >
           <Icon name="arrow_back" className="text-[18px]" />

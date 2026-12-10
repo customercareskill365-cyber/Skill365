@@ -57,11 +57,21 @@ export async function GET(req: NextRequest) {
     if (user && !user.isActive) return fail("account_suspended");
 
     if (user) {
-      if (!user.avatarUrl && profile.picture) {
-        user = await prisma.user.update({
-          where: { id: user.id },
-          data: { avatarUrl: profile.picture },
-        });
+      const data: { avatarUrl?: string; emailVerifiedAt?: Date; passwordHash?: string } = {};
+      if (!user.avatarUrl && profile.picture) data.avatarUrl = profile.picture;
+      if (!user.emailVerifiedAt) {
+        // Google has just proved this person owns the email. A Learner account
+        // with that email whose email was never proved may have been made by
+        // someone else with a password they know, so that password (and every
+        // device signed in with it) stops working. The owner can set their own
+        // password later with "Forgot password".
+        data.emailVerifiedAt = new Date();
+        if (user.role === UserRole.LEARNER) {
+          data.passwordHash = await hashPassword(randomBytes(32).toString("base64url"));
+        }
+      }
+      if (Object.keys(data).length > 0) {
+        user = await prisma.user.update({ where: { id: user.id }, data });
       }
     } else {
       const settings = await getSiteSettings();
@@ -77,6 +87,7 @@ export async function GET(req: NextRequest) {
           role: UserRole.LEARNER,
           title: "Skill 365 Learner",
           avatarUrl: profile.picture,
+          emailVerifiedAt: new Date(),
           studyStreak: 1,
         },
       });

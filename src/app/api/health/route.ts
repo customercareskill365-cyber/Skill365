@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureDatabase } from "@/lib/db-setup";
+import { getSessionUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,10 +9,28 @@ export const dynamic = "force-dynamic";
 const BUILD_MARKER = "site-editor-v4";
 
 /**
- * Public status check: open /api/health in a browser.
- * Shows whether the database is reachable and set up. Never shows secrets.
+ * Status check: open /api/health in a browser.
+ * Everyone sees only whether the site and database are working. Signed in as
+ * Admin, it also shows the details (versions, counts, setup steps) for
+ * diagnosing hosting problems. Never shows secrets.
  */
 export async function GET() {
+  const viewer = await getSessionUser().catch(() => null);
+  if (viewer?.role !== "ADMIN") {
+    let ok = false;
+    try {
+      await ensureDatabase();
+      await prisma.user.count();
+      ok = true;
+    } catch {
+      ok = false;
+    }
+    return NextResponse.json(
+      { ok, database: ok ? "ok" : "error" },
+      { status: ok ? 200 : 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const report: Record<string, unknown> = {
     build: BUILD_MARKER,
     node: process.version,

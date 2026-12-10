@@ -506,7 +506,7 @@ export function CustomerOptionsPanel({ draft, setDraft }: PanelProps) {
           />
           <Toggle
             label="Rabbit Mascot"
-            description="The click-to-play rabbit next to the logo."
+            description="The click-to-play rabbit on the page-not-found screen."
             checked={c.showMascot}
             onChange={(v) => set("showMascot", v)}
           />

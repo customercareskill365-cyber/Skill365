@@ -70,7 +70,8 @@ export async function POST(req: NextRequest) {
         data: { usedAt: new Date() },
       });
       if (claimed.count !== 1) return false;
-      await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
+      // Opening the emailed link proves they own the email.
+      await tx.user.update({ where: { id: row.userId }, data: { passwordHash, emailVerifiedAt: new Date() } });
       await tx.passwordResetToken.deleteMany({ where: { userId: row.userId } });
       return true;
     });

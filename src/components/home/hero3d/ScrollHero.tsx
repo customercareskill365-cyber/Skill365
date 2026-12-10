@@ -6,6 +6,9 @@ import type { YearRingHandle } from "./yearRingScene";
 function canRun3D(): boolean {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (nav.connection?.saveData) return false;
+  // Phones get the plain hero: no pinned scrolling and no 3D download, so
+  // visitors reach the courses straight away.
+  if (window.matchMedia("(max-width: 767px)").matches) return false;
   try {
     const c = document.createElement("canvas");
     return !!(c.getContext("webgl2") || c.getContext("webgl"));
@@ -14,7 +17,7 @@ function canRun3D(): boolean {
   }
 }
 
-const STEP_TEXT = ["Scroll to fill the year", "", "Day by day, it adds up", "Drag to spin the logo"];
+const STEP_TEXT = ["Learn one skill a day", "", "Day by day, it adds up", "365 days. That's Skill 365."];
 
 /**
  * The home page hero with the scroll-driven 3D "year ring". While the visitor
@@ -98,7 +101,14 @@ export function ScrollHero({
           io.disconnect();
           document.removeEventListener("visibilitychange", sync);
         });
-        requestAnimationFrame(() => !cancelled && setReady(true));
+        requestAnimationFrame(() => {
+          if (cancelled) return;
+          setReady(true);
+          // The hero just grew taller, so a link like /#products would now land
+          // inside it. Jump to the section the link asked for once more.
+          const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+          if (target && window.scrollY > 0) requestAnimationFrame(() => target.scrollIntoView());
+        });
       } catch {
         // three.js could not load or start: show the plain hero instead.
         if (!cancelled) setEnhanced(false);
@@ -136,7 +146,7 @@ export function ScrollHero({
   return (
     <section id={id} className={className}>
       {/* The tall track gives the visitor something to scroll through while the hero stays pinned. */}
-      <div ref={trackRef} className="relative h-[230svh] lg:h-[260vh]">
+      <div ref={trackRef} className="relative h-[180vh]">
         <div
           ref={pinRef}
           className="sticky top-16 h-[calc(100svh-4rem-3.75rem)] md:h-[calc(100svh-4rem)] overflow-hidden"
@@ -151,8 +161,7 @@ export function ScrollHero({
                 aria-hidden="true"
                 className="absolute inset-0"
                 style={{
-                  background:
-                    "radial-gradient(60% 55% at 50% 48%, rgba(59,91,253,0.20), transparent 70%), radial-gradient(40% 40% at 80% 85%, rgba(139,60,247,0.14), transparent 70%)",
+                  background: "radial-gradient(60% 55% at 50% 48%, rgba(31,69,181,0.22), transparent 70%)",
                 }}
               />
               <img
@@ -189,7 +198,7 @@ export function ScrollHero({
                     <span
                       key={i}
                       className="w-2 h-2 rounded-full"
-                      style={{ background: i === state.step ? "linear-gradient(135deg,#0fb3f2,#8b3cf7)" : "rgba(255,255,255,.25)" }}
+                      style={{ background: i === state.step ? "#9DB2F5" : "rgba(255,255,255,.25)" }}
                     />
                   ))}
                 </div>
