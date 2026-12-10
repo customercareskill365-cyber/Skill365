@@ -13,7 +13,7 @@ function productPath(kind: string, slug: string): string {
 /** Lists the public pages so search engines can find them (served at /sitemap.xml). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = await getSiteUrl();
-  const pages: MetadataRoute.Sitemap = ["/", "/contact", "/privacy", "/terms"].map((path) => ({
+  const pages: MetadataRoute.Sitemap = ["/", "/contact", "/privacy", "/terms", "/refund-policy", "/delivery-policy"].map((path) => ({
     url: `${base}${path}`,
   }));
 

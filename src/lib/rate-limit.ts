@@ -21,9 +21,9 @@ function current(key: string): Entry | null {
 }
 
 /** Minutes left before this key may try again, or 0 if it is not blocked. */
-export function blockedMinutes(key: string): number {
+export function blockedMinutes(key: string, maxFailures = MAX_FAILURES): number {
   const entry = current(key);
-  if (!entry || entry.count < MAX_FAILURES) return 0;
+  if (!entry || entry.count < maxFailures) return 0;
   return Math.max(1, Math.ceil((entry.firstAt + WINDOW_MS - Date.now()) / 60000));
 }
 
@@ -66,6 +66,16 @@ export function overLimit(key: string, max: number, windowMs: number): boolean {
     }
   }
   return (hits.get(key)?.count ?? 0) > max;
+}
+
+/**
+ * Like overLimit, but only for a known visitor IP. If the host ever stops
+ * passing the IP, every visitor would share one "unknown" bucket and real
+ * people would be blocked, so per-IP limits are skipped in that case.
+ */
+export function ipOverLimit(ip: string, scope: string, max: number, windowMs: number): boolean {
+  if (ip === "unknown") return false;
+  return overLimit(`${scope}:${ip}`, max, windowMs);
 }
 
 /** The visitor's IP address as the host's proxy reports it. */

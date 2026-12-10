@@ -339,6 +339,15 @@ export default function UnifiedCheckoutPage() {
                 for purchase once secure payments are switched on.
               </p>
 
+              <p className="font-body text-body-sm text-on-surface-variant">
+                By ordering you agree to our{" "}
+                <Link href="/terms" className="text-primary underline underline-offset-2">Terms</Link> and{" "}
+                <Link href="/refund-policy" className="text-primary underline underline-offset-2">
+                  Refund Policy
+                </Link>
+                . All sales of digital products are final.
+              </p>
+
               {hasDuplicateOwned && (
                 <p
                   role="status"

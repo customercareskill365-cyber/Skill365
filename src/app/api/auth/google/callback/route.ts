@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      secure: base.startsWith("https://"),
+      secure: process.env.NODE_ENV === "production" || base.startsWith("https://"),
       maxAge: THIRTY_DAYS,
     });
     res.cookies.delete(GOOGLE_STATE_COOKIE);

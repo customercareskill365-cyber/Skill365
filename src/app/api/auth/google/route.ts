@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: getAppBaseUrl(req).startsWith("https://"),
+    secure: process.env.NODE_ENV === "production" || getAppBaseUrl(req).startsWith("https://"),
     maxAge: 60 * 10,
   });
   return res;
